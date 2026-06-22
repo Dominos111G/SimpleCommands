@@ -1,0 +1,46 @@
+name: SimpleCommands
+version: '${version}'
+main: pl.szczerbal.simplecommands.SimpleCommands
+api-version: '${apiVersion}'
+load: POSTWORLD
+authors: [ Dominik (Dominos111G) ]
+description: Twórz własne komendy bez pisania kodu.
+website: https://szczerbal.com
+
+# LuckPerms jest opcjonalny – jeśli jest na serwerze, ładuje się przed nami,
+# dzięki czemu uprawnienia działają od pierwszej komendy.
+softdepend: [ LuckPerms ]
+
+commands:
+  simplecommands:
+    description: Zarządzanie pluginem SimpleCommands.
+    usage: /sc <create|delete|edit|list|reload|info>
+    aliases: [ sc ]
+    permission: simplecommands.admin
+
+permissions:
+  simplecommands.admin:
+    description: Pełny dostęp do zarządzania komendami.
+    default: op
+    children:
+      simplecommands.admin.create: true
+      simplecommands.admin.delete: true
+      simplecommands.admin.edit: true
+      simplecommands.admin.list: true
+      simplecommands.admin.info: true
+      simplecommands.admin.reload: true
+  simplecommands.admin.create:
+    default: op
+  simplecommands.admin.delete:
+    default: op
+  simplecommands.admin.edit:
+    default: op
+  simplecommands.admin.list:
+    default: op
+  simplecommands.admin.info:
+    default: op
+  simplecommands.admin.reload:
+    default: op
+  simplecommands.cooldown.bypass:
+    description: Pomijanie cooldownów utworzonych komend.
+    default: op

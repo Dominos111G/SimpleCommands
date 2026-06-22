@@ -1,0 +1,108 @@
+# ============================================================
+#  SimpleCommands - command definitions
+# ============================================================
+# Every entry under "commands:" becomes a real command that players type
+# directly, e.g. /spawn  (NOT /sc spawn).
+#
+# The key (e.g. "spawn") is the command name players will use.
+#
+# ------------------------------------------------------------
+#  FIELD REFERENCE - what each option does
+# ------------------------------------------------------------
+# enabled:         true/false. When false the command is still registered but
+#                  refuses to run and tells the player it is disabled.
+#
+# description:     Short text shown in /sc list and /sc info.
+#
+# permission-mode: WHO is allowed to use the command. One of:
+#                    EVERYONE   - anyone can use it, no permission checked.
+#                    OP         - only server operators.
+#                    PERMISSION - only players holding the node below.
+#                                 Works with LuckPerms and any permission plugin.
+#
+# permission:      The permission node checked when permission-mode = PERMISSION.
+#                  Ignored for EVERYONE / OP.
+#
+# aliases:         Extra names for the command. /spawn with alias "hub" means
+#                  /hub does the same thing.
+#
+# cooldown:        Seconds a player must wait between uses (0 = no cooldown).
+#                  Cooldowns are saved to disk and survive logout / restart.
+#                  Players with "simplecommands.cooldown.bypass" ignore it.
+#
+# execute-as:      WHO runs the commands listed below:
+#                    PLAYER  - run as the player (uses their permissions).
+#                    CONSOLE - run as the server console (full permissions).
+#                  Tip: use CONSOLE when the action needs admin rights the
+#                  player does not have (e.g. teleporting, giving items).
+#
+# commands:        The list of commands executed in order, top to bottom.
+#                  Do not include the leading slash. Supports placeholders.
+#
+# message:         Optional message sent to the player after execution.
+#                  Supports color codes and placeholders. Leave "" for none.
+#
+# available-from:  Optional. Command only works AFTER this date/time.
+# available-until: Optional. Command stops working AFTER this date/time.
+#                  Format: yyyy-MM-dd HH:mm (server local time).
+#                  Great for events, sales, limited-time rewards.
+#
+# ------------------------------------------------------------
+#  PLACEHOLDERS (usable in commands & message)
+# ------------------------------------------------------------
+#   {player}  - player's name        {world} - world name
+#   {uuid}    - player's UUID         {x} {y} {z} - block coordinates
+#
+# ------------------------------------------------------------
+#  COLOR CODES
+# ------------------------------------------------------------
+#   &a &c ...        - classic color codes
+#   &#RRGGBB         - hex colors (e.g. &#ff8800)
+# ============================================================
+
+commands:
+
+  # Teleports the player to a fixed spawn point.
+  # Runs as CONSOLE so it works even if players cannot use /tp themselves.
+  spawn:
+    enabled: true
+    description: "Teleport to spawn."
+    permission-mode: PERMISSION
+    permission: simplecommands.cmd.spawn
+    aliases:
+      - lobby
+      - hub
+    cooldown: 5
+    execute-as: CONSOLE
+    commands:
+      - "tp {player} 0 78 0"
+    message: "&aTeleported to spawn."
+
+  # Pure "message only" command - no commands executed, just a chat message.
+  # Open to everyone, no permission needed.
+  discord:
+    enabled: true
+    description: "Show the Discord invite link."
+    permission-mode: EVERYONE
+    permission: ""
+    aliases: []
+    cooldown: 0
+    execute-as: PLAYER
+    commands: []
+    message: "&bOur Discord: &fhttps://discord.gg/yourserver"
+
+  # Example of a multi-command "kit": runs several commands in order.
+  # Uses CONSOLE so it can give items regardless of player permissions.
+  starterkit:
+    enabled: true
+    description: "Give the starter kit (one-time-ish via cooldown)."
+    permission-mode: PERMISSION
+    permission: simplecommands.cmd.starterkit
+    aliases: []
+    cooldown: 86400
+    execute-as: CONSOLE
+    commands:
+      - "give {player} bread 16"
+      - "give {player} iron_sword 1"
+      - "give {player} cooked_beef 8"
+    message: "&aYou received the starter kit! Come back tomorrow."

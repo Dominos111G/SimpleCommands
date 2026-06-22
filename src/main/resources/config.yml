@@ -1,0 +1,17 @@
+# ============================================================
+#  SimpleCommands - main configuration
+# ============================================================
+# This plugin splits its configuration across several files so each one stays
+# small and focused:
+#
+#   config.yml    -> general plugin settings (this file)
+#   lang.yml      -> every message the plugin sends (fully translatable)
+#   commands.yml  -> the custom commands you create (/spawn, /discord, ...)
+#   cooldowns.yml -> saved cooldowns (created automatically, do not edit by hand)
+#
+# After editing any file, run  /sc reload  to apply changes without restarting.
+# ------------------------------------------------------------
+
+# Reserved for future global options.
+# (All current behaviour is controlled per-command in commands.yml.)
+settings: {}

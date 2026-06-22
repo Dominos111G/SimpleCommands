@@ -1,0 +1,96 @@
+# ============================================================
+#  SimpleCommands - language file
+# ============================================================
+# Every user-facing string lives here so the plugin can be fully translated
+# without touching the code. Run /sc reload after editing.
+#
+# Formatting:
+#   &a &c ...   classic color codes
+#   &#RRGGBB    hex colors (e.g. &#ff8800)
+#   %name%      a variable replaced at runtime (see each message below)
+# ------------------------------------------------------------
+
+# Prepended to every plugin message. Set to "" to disable the prefix.
+prefix: "&8[&bSimpleCommands&8]&r "
+
+messages:
+
+  # ---------- Runtime: shown to players when they run a custom command ----------
+
+  # Player lacks the required permission for the custom command.
+  no-permission: "&cYou don't have permission to use this command."
+
+  # A PLAYER-only command was run from the console.
+  player-only: "&cThis command can only be used by a player."
+
+  # Command is on cooldown.  %seconds% = remaining seconds.
+  cooldown: "&cPlease wait &e%seconds%s &cbefore using this again."
+
+  # The command exists but its "enabled" field is false.
+  command-disabled: "&cThis command is currently disabled."
+
+  # Command has an "available-from" date that hasn't been reached yet.
+  command-not-available-yet: "&cThis command is not available yet."
+
+  # Command's "available-until" date has already passed.
+  command-expired: "&cThis command's availability period has ended."
+
+  # ---------- Admin: /sc reload ----------
+
+  # Shown after a successful reload.  %count% = number of loaded commands.
+  reload-success: "&aConfiguration reloaded. Loaded &e%count% &acommands."
+
+  # ---------- Admin: /sc create ----------
+
+  # New command created successfully.  %name% = command name.
+  create-success: "&aCreated command &e/%name%&a."
+
+  # Tried to create a command that already exists.  %name% = command name.
+  create-exists: "&cCommand &e%name% &calready exists."
+
+  # Wrong /sc create syntax.
+  create-usage: "&cUsage: &e/sc create <name> <command to run...>"
+
+  # ---------- Admin: /sc delete ----------
+
+  # Command deleted successfully.  %name% = command name.
+  delete-success: "&aDeleted command &e/%name%&a."
+
+  # Tried to delete a command that doesn't exist.  %name% = command name.
+  delete-not-found: "&cCommand &e%name% &cdoes not exist."
+
+  # ---------- Admin: /sc edit ----------
+
+  # Wrong /sc edit syntax.
+  edit-usage: "&cUsage: &e/sc edit <name> <field> <value...>"
+
+  # Field edited successfully.  %field% = field name, %name% = command name.
+  edit-success: "&aChanged field &e%field% &aof command &e/%name%&a."
+
+  # Unknown field passed to /sc edit.  %field% = bad field, %fields% = valid list.
+  edit-unknown-field: "&cUnknown field: &e%field%&c. Available: &7%fields%"
+
+  # ---------- Shared ----------
+
+  # A referenced command doesn't exist (used by edit / info).  %name% = name.
+  not-found: "&cCommand &e%name% &cdoes not exist."
+
+  # ---------- Admin: /sc list ----------
+
+  # Header of the command list.  %count% = number of commands.
+  list-header: "&7Defined commands (&e%count%&7):"
+
+  # One row per command.  %name%, %status%, %description%.
+  list-entry: "&8- &e/%name% &7(%status%&7) &8» &7%description%"
+
+  # Shown when there are no commands defined yet.
+  list-empty: "&7No commands defined yet. Create your first one: &e/sc create"
+
+  # Status words injected into list-entry's %status%.
+  status-enabled: "&aenabled"
+  status-disabled: "&cdisabled"
+
+  # ---------- Routing ----------
+
+  # Unknown /sc subcommand was typed.
+  unknown-subcommand: "&cUnknown subcommand. Use &e/sc help&c."
