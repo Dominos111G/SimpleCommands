@@ -6,11 +6,11 @@ import pl.szczerbal.simplecommands.placeholder.PlaceholderContext;
 import java.util.List;
 
 /**
- * Zestaw wbudowanych placeholderów: {player}, {uuid}, {world}, {x}, {y}, {z}.
+ * The set of built-in placeholders: {player}, {uuid}, {world}, {x}, {y}, {z}.
  *
- * <p>Każdy placeholder to mała, samodzielna klasa wewnętrzna. Wartości dla konsoli
- * (brak gracza) są bezpieczne – zwracamy pusty string lub "CONSOLE", aby uniknąć
- * NPE i niepoprawnych komend.
+ * <p>Each placeholder is a small, self-contained inner class. Values for the console
+ * (no player) are safe - we return an empty string or "CONSOLE" to avoid NPEs and
+ * malformed commands.
  */
 public final class StandardPlaceholders {
 
@@ -18,7 +18,7 @@ public final class StandardPlaceholders {
     }
 
     /**
-     * @return wszystkie standardowe placeholdery gotowe do rejestracji.
+     * @return all standard placeholders ready to be registered.
      */
     public static List<Placeholder> all() {
         return List.of(
@@ -68,7 +68,7 @@ public final class StandardPlaceholders {
     }
 
     /**
-     * Współrzędne x/y/z – jedna klasa obsługuje wszystkie osie (brak duplikacji kodu).
+     * Coordinates x/y/z - a single class handles every axis (no code duplication).
      */
     static final class CoordinatePlaceholder implements Placeholder {
         private final String axis;

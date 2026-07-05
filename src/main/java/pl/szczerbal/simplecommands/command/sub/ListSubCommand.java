@@ -6,7 +6,7 @@ import pl.szczerbal.simplecommands.model.CustomCommand;
 import pl.szczerbal.simplecommands.service.CommandManager;
 
 /**
- * {@code /sc list} – wypisuje wszystkie zdefiniowane komendy wraz ze statusem.
+ * {@code /sc list} - lists all defined commands together with their status.
  */
 public final class ListSubCommand implements SubCommand {
 
@@ -30,7 +30,7 @@ public final class ListSubCommand implements SubCommand {
 
     @Override
     public String description() {
-        return "Wyświetla listę komend.";
+        return "Show the list of commands.";
     }
 
     @Override

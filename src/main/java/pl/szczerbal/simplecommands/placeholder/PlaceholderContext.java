@@ -4,10 +4,10 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * Kontekst przekazywany do resolverów placeholderów.
+ * Context passed to placeholder resolvers.
  *
- * <p>Zawiera nadawcę komendy oraz – jeśli to gracz – referencję do {@link Player}.
- * Dzięki temu pojedynczy resolver decyduje sam, jak zachować się dla konsoli.
+ * <p>Holds the command sender and - if it is a player - a reference to the {@link Player}.
+ * This lets each resolver decide on its own how to behave for the console.
  */
 public final class PlaceholderContext {
 
@@ -24,7 +24,7 @@ public final class PlaceholderContext {
     }
 
     /**
-     * @return gracz, lub null jeśli komenda została wywołana z konsoli.
+     * @return the player, or null if the command was run from the console.
      */
     public Player getPlayer() {
         return player;

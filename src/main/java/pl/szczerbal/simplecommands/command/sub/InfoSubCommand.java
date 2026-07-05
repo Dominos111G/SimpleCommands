@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * {@code /sc info <nazwa>} – wyświetla pełną konfigurację wybranej komendy.
+ * {@code /sc info <name>} - displays the full configuration of the chosen command.
  */
 public final class InfoSubCommand implements SubCommand {
 
@@ -35,18 +35,18 @@ public final class InfoSubCommand implements SubCommand {
 
     @Override
     public String description() {
-        return "Pokazuje szczegóły komendy.";
+        return "Show details of a command.";
     }
 
     @Override
     public String usage() {
-        return "info <nazwa>";
+        return "info <name>";
     }
 
     @Override
     public void execute(CommandSender sender, String[] args) {
         if (args.length < 1) {
-            sender.sendMessage(messages.getPrefix() + TextUtil.color("&cUżycie: /sc info <nazwa>"));
+            sender.sendMessage(messages.getPrefix() + TextUtil.color("&cUsage: /sc info <name>"));
             return;
         }
         Optional<CustomCommand> opt = manager.get(args[0]);
@@ -56,27 +56,27 @@ public final class InfoSubCommand implements SubCommand {
         }
         CustomCommand c = opt.get();
         line(sender, "&7=== &b/" + c.getName() + " &7===");
-        line(sender, "&7Włączona: " + (c.isEnabled() ? "&atak" : "&cnie"));
-        line(sender, "&7Opis: &f" + c.getDescription());
-        line(sender, "&7Tryb uprawnień: &f" + c.getPermissionMode());
-        line(sender, "&7Uprawnienie: &f" + c.getPermission());
-        line(sender, "&7Aliasy: &f" + (c.getAliases().isEmpty() ? "brak" : String.join(", ", c.getAliases())));
+        line(sender, "&7Enabled: " + (c.isEnabled() ? "&ayes" : "&cno"));
+        line(sender, "&7Description: &f" + c.getDescription());
+        line(sender, "&7Permission mode: &f" + c.getPermissionMode());
+        line(sender, "&7Permission: &f" + c.getPermission());
+        line(sender, "&7Aliases: &f" + (c.getAliases().isEmpty() ? "none" : String.join(", ", c.getAliases())));
         line(sender, "&7Cooldown: &f" + c.getCooldownSeconds() + "s");
-        line(sender, "&7Wykonuje jako: &f" + c.getExecuteAs());
+        line(sender, "&7Executes as: &f" + c.getExecuteAs());
         if (c.hasTimeWindow()) {
-            line(sender, "&7Dostępna od: &f" + orNone(TimeUtil.format(c.getAvailableFrom())));
-            line(sender, "&7Dostępna do: &f" + orNone(TimeUtil.format(c.getAvailableUntil())));
+            line(sender, "&7Available from: &f" + orNone(TimeUtil.format(c.getAvailableFrom())));
+            line(sender, "&7Available until: &f" + orNone(TimeUtil.format(c.getAvailableUntil())));
         }
-        line(sender, "&7Komendy:");
+        line(sender, "&7Commands:");
         List<String> cmds = c.getCommands();
         for (int i = 0; i < cmds.size(); i++) {
             line(sender, "&8 " + (i + 1) + ". &f" + cmds.get(i));
         }
-        line(sender, "&7Wiadomość: &f" + c.getMessage());
+        line(sender, "&7Message: &f" + c.getMessage());
     }
 
     private String orNone(String s) {
-        return s == null || s.isBlank() ? "brak" : s;
+        return s == null || s.isBlank() ? "none" : s;
     }
 
     private void line(CommandSender sender, String text) {

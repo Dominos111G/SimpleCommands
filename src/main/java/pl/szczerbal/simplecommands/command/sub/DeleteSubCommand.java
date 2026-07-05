@@ -7,7 +7,7 @@ import pl.szczerbal.simplecommands.service.CommandManager;
 import java.util.List;
 
 /**
- * {@code /sc delete <nazwa>} – usuwa komendę z pliku i wyrejestrowuje ją z serwera.
+ * {@code /sc delete <name>} - removes a command from the file and unregisters it from the server.
  */
 public final class DeleteSubCommand implements SubCommand {
 
@@ -31,12 +31,12 @@ public final class DeleteSubCommand implements SubCommand {
 
     @Override
     public String description() {
-        return "Usuwa istniejącą komendę.";
+        return "Delete an existing command.";
     }
 
     @Override
     public String usage() {
-        return "delete <nazwa>";
+        return "delete <name>";
     }
 
     @Override

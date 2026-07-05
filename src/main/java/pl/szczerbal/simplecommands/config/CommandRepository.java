@@ -20,19 +20,19 @@ import java.util.Optional;
 import java.util.logging.Level;
 
 /**
- * Źródło prawdy dla zdefiniowanych komend – ładowanie i zapisywanie {@code commands.yml}
- * oraz przechowywanie ich w pamięci.
+ * Source of truth for the defined commands - loading and saving {@code commands.yml}
+ * and keeping them in memory.
  *
- * <p>Odpowiada wyłącznie za persystencję i dostęp do danych (Single Responsibility).
- * Nie wykonuje komend ani nie rejestruje ich w serwerze – tym zajmują się inne klasy.
- * Mapowanie YAML <-> {@link CustomCommand} jest w pełni odseparowane tutaj, więc
- * zmiana formatu pliku nie wpływa na resztę kodu.
+ * <p>Responsible only for persistence and data access (Single Responsibility). It does
+ * not execute commands or register them on the server - other classes handle that.
+ * The YAML <-> {@link CustomCommand} mapping is fully isolated here, so changing the file
+ * format doesn't affect the rest of the code.
  */
 public final class CommandRepository {
 
     private final Plugin plugin;
     private final File file;
-    // LinkedHashMap zachowuje kolejność, w jakiej komendy były zapisane.
+    // LinkedHashMap preserves the order in which the commands were saved.
     private final Map<String, CustomCommand> commands = new LinkedHashMap<>();
 
     public CommandRepository(Plugin plugin) {
@@ -41,8 +41,8 @@ public final class CommandRepository {
     }
 
     /**
-     * Ładuje wszystkie komendy z pliku do pamięci. Tworzy plik z przykładem,
-     * jeśli nie istnieje.
+     * Loads all commands from the file into memory. Creates the file with an example if
+     * it does not exist.
      */
     public void load() {
         commands.clear();
@@ -54,7 +54,7 @@ public final class CommandRepository {
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
         ConfigurationSection root = yaml.getConfigurationSection("commands");
         if (root == null) {
-            plugin.getLogger().info("Brak sekcji 'commands' w commands.yml – startuję bez komend.");
+            plugin.getLogger().info("No 'commands' section in commands.yml - starting with no commands.");
             return;
         }
 
@@ -68,14 +68,14 @@ public final class CommandRepository {
                 commands.put(command.getName(), command);
             } catch (Exception ex) {
                 plugin.getLogger().log(Level.WARNING,
-                        "Pominięto błędnie skonfigurowaną komendę '" + name + "': " + ex.getMessage());
+                        "Skipped misconfigured command '" + name + "': " + ex.getMessage());
             }
         }
-        plugin.getLogger().info("Załadowano " + commands.size() + " komend.");
+        plugin.getLogger().info("Loaded " + commands.size() + " commands.");
     }
 
     /**
-     * Zapisuje aktualny stan pamięci do pliku commands.yml.
+     * Saves the current in-memory state to the commands.yml file.
      */
     public void save() {
         YamlConfiguration yaml = new YamlConfiguration();
@@ -85,12 +85,12 @@ public final class CommandRepository {
         try {
             yaml.save(file);
         } catch (IOException ex) {
-            plugin.getLogger().log(Level.SEVERE, "Nie udało się zapisać commands.yml", ex);
+            plugin.getLogger().log(Level.SEVERE, "Failed to save commands.yml", ex);
         }
     }
 
     // ------------------------------------------------------------------
-    // Dostęp do danych
+    // Data access
     // ------------------------------------------------------------------
 
     public Optional<CustomCommand> get(String name) {
@@ -110,7 +110,7 @@ public final class CommandRepository {
     }
 
     /**
-     * Dodaje lub nadpisuje komendę i natychmiast zapisuje do pliku.
+     * Adds or overwrites a command and immediately saves to the file.
      */
     public void put(CustomCommand command) {
         commands.put(command.getName(), command);
@@ -118,7 +118,7 @@ public final class CommandRepository {
     }
 
     /**
-     * Usuwa komendę i zapisuje. @return usunięta komenda lub pusty Optional.
+     * Removes a command and saves. @return the removed command or an empty Optional.
      */
     public Optional<CustomCommand> remove(String name) {
         CustomCommand removed = commands.remove(name.toLowerCase(Locale.ROOT));
@@ -129,7 +129,7 @@ public final class CommandRepository {
     }
 
     // ------------------------------------------------------------------
-    // Mapowanie YAML <-> model
+    // YAML <-> model mapping
     // ------------------------------------------------------------------
 
     private CustomCommand deserialize(String name, ConfigurationSection s) {

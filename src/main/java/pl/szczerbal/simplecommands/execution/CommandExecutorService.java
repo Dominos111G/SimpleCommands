@@ -1,8 +1,11 @@
 package pl.szczerbal.simplecommands.execution;
 
+import com.google.common.io.ByteArrayDataOutput;
+import com.google.common.io.ByteStreams;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 import pl.szczerbal.simplecommands.config.Messages;
 import pl.szczerbal.simplecommands.model.CustomCommand;
 import pl.szczerbal.simplecommands.model.ExecuteAs;
@@ -11,30 +14,41 @@ import pl.szczerbal.simplecommands.placeholder.PlaceholderService;
 import pl.szczerbal.simplecommands.permission.PermissionService;
 import pl.szczerbal.simplecommands.util.TextUtil;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
- * Wykonuje listę komend zdefiniowaną w {@link CustomCommand}.
+ * Executes the list of commands defined in a {@link CustomCommand}.
  *
- * <p>To centralny punkt logiki "co się dzieje, gdy ktoś wpisze /spawn": kolejno
- * sprawdza włączenie, okno czasowe, uprawnienia, typ nadawcy i cooldown, a następnie
- * podstawia placeholdery i wykonuje komendy jako gracz lub konsola. Cała walidacja
- * jest tu w jednym miejscu, więc DynamicCommand pozostaje bardzo prosty.
+ * <p>This is the central point of the "what happens when someone types /spawn" logic:
+ * it checks, in order, enabled state, time window, permissions, sender type and cooldown,
+ * then substitutes placeholders and runs the commands as the player or the console.
+ * All validation lives here in one place, so DynamicCommand stays very simple.
  */
 public final class CommandExecutorService {
 
-    /** Uprawnienie pozwalające pomijać cooldowny. */
+    /** Permission that allows skipping cooldowns. */
     private static final String COOLDOWN_BYPASS = "simplecommands.cooldown.bypass";
 
+    /** Plugin messaging channel used by BungeeCord/Velocity for proxy actions. */
+    private static final String BUNGEE_CHANNEL = "BungeeCord";
+
+    /** Tracks commands currently running on this thread to detect recursive loops. */
+    private final ThreadLocal<Set<String>> executing = ThreadLocal.withInitial(HashSet::new);
+
+    private final Plugin plugin;
     private final PermissionService permissionService;
     private final CooldownManager cooldownManager;
     private final PlaceholderService placeholderService;
     private final Messages messages;
 
-    public CommandExecutorService(PermissionService permissionService,
+    public CommandExecutorService(Plugin plugin,
+                                  PermissionService permissionService,
                                   CooldownManager cooldownManager,
                                   PlaceholderService placeholderService,
                                   Messages messages) {
+        this.plugin = plugin;
         this.permissionService = permissionService;
         this.cooldownManager = cooldownManager;
         this.placeholderService = placeholderService;
@@ -42,13 +56,13 @@ public final class CommandExecutorService {
     }
 
     public void execute(CommandSender sender, CustomCommand command) {
-        // 1. Komenda wyłączona
+        // 1. Command disabled
         if (!command.isEnabled()) {
             messages.send(sender, "command-disabled");
             return;
         }
 
-        // 2. Okno czasowej dostępności
+        // 2. Time availability window
         long now = System.currentTimeMillis();
         if (command.getAvailableFrom() > 0 && now < command.getAvailableFrom()) {
             messages.send(sender, "command-not-available-yet");
@@ -59,20 +73,20 @@ public final class CommandExecutorService {
             return;
         }
 
-        // 3. Uprawnienia
+        // 3. Permissions
         if (!permissionService.canUse(sender, command)) {
             messages.send(sender, "no-permission");
             return;
         }
 
-        // 4. Typ nadawcy – komendy "jako gracz" wymagają gracza
+        // 4. Sender type - "as player" commands require a player
         boolean isPlayer = sender instanceof Player;
         if (command.getExecuteAs() == ExecuteAs.PLAYER && !isPlayer) {
             messages.send(sender, "player-only");
             return;
         }
 
-        // 5. Cooldown (tylko gracze, z możliwością pominięcia)
+        // 5. Cooldown (players only, can be bypassed)
         if (isPlayer && command.getCooldownSeconds() > 0 && !sender.hasPermission(COOLDOWN_BYPASS)) {
             Player player = (Player) sender;
             long remaining = cooldownManager.getRemainingSeconds(command.getName(), player.getUniqueId());
@@ -82,21 +96,35 @@ public final class CommandExecutorService {
             }
         }
 
-        // 6. Podstawienie placeholderów
-        PlaceholderContext ctx = new PlaceholderContext(sender);
-        List<String> toRun = placeholderService.applyAll(command.getCommands(), ctx);
-
-        // 7. Wykonanie komend po kolei jako gracz lub konsola
-        dispatch(sender, command.getExecuteAs(), toRun);
-
-        // 8. Ustawienie cooldownu po udanym wykonaniu
-        if (isPlayer && command.getCooldownSeconds() > 0 && !sender.hasPermission(COOLDOWN_BYPASS)) {
-            cooldownManager.apply(command.getName(), ((Player) sender).getUniqueId(), command.getCooldownSeconds());
+        // 6. Recursion guard - a command that (directly or indirectly) calls itself
+        //    would otherwise cause infinite recursion and crash the server with a
+        //    StackOverflowError. If this command is already running in the current call
+        //    stack, abort here instead of looping.
+        Set<String> active = executing.get();
+        if (!active.add(command.getName())) {
+            plugin.getLogger().warning("Recursive execution of command '" + command.getName()
+                    + "' detected - aborting to prevent an infinite loop.");
+            return;
         }
+        try {
+            // 7. Placeholder substitution
+            PlaceholderContext ctx = new PlaceholderContext(sender);
+            List<String> toRun = placeholderService.applyAll(command.getCommands(), ctx);
 
-        // 9. Wiadomość po wykonaniu
-        if (command.getMessage() != null && !command.getMessage().isBlank()) {
-            sender.sendMessage(TextUtil.color(placeholderService.apply(command.getMessage(), ctx)));
+            // 8. Run the commands in order, as the player or the console
+            dispatch(sender, command.getExecuteAs(), toRun);
+
+            // 9. Apply the cooldown after a successful execution
+            if (isPlayer && command.getCooldownSeconds() > 0 && !sender.hasPermission(COOLDOWN_BYPASS)) {
+                cooldownManager.apply(command.getName(), ((Player) sender).getUniqueId(), command.getCooldownSeconds());
+            }
+
+            // 10. Message after execution
+            if (command.getMessage() != null && !command.getMessage().isBlank()) {
+                sender.sendMessage(TextUtil.color(placeholderService.apply(command.getMessage(), ctx)));
+            }
+        } finally {
+            active.remove(command.getName());
         }
     }
 
@@ -109,9 +137,55 @@ public final class CommandExecutorService {
             if (cmd == null || cmd.isBlank()) {
                 continue;
             }
-            // Wiodący ukośnik nie jest potrzebny dla dispatchCommand – usuwamy go.
-            String clean = cmd.startsWith("/") ? cmd.substring(1) : cmd;
+            String trimmed = cmd.trim();
+
+            // Special action: switch server through the proxy (Velocity/BungeeCord).
+            // Proxy commands like /server can't be run with dispatchCommand (that only
+            // executes on the backend), so we send a "Connect" plugin message instead.
+            String proxyTarget = parseProxyConnect(trimmed);
+            if (proxyTarget != null) {
+                connectToProxyServer(sender, proxyTarget);
+                continue;
+            }
+
+            // A leading slash isn't needed for dispatchCommand - strip it.
+            String clean = trimmed.startsWith("/") ? trimmed.substring(1) : trimmed;
             Bukkit.dispatchCommand(executor, clean);
         }
+    }
+
+    /**
+     * Detects the proxy "connect" action tags and returns the target server name.
+     *
+     * <p>Supported forms (case-insensitive): {@code [server] <name>} and
+     * {@code [connect] <name>}. Returns null if the line is a normal command.
+     */
+    private String parseProxyConnect(String cmd) {
+        String lower = cmd.toLowerCase();
+        for (String tag : new String[]{"[server]", "[connect]"}) {
+            if (lower.startsWith(tag)) {
+                return cmd.substring(tag.length()).trim();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Sends the player to another proxy server via the BungeeCord/Velocity "Connect"
+     * plugin message. This is the correct way to trigger a proxy-side server switch from
+     * the backend - it does not rely on the backend knowing the /server command.
+     */
+    private void connectToProxyServer(CommandSender sender, String server) {
+        if (!(sender instanceof Player player)) {
+            plugin.getLogger().warning("Proxy connect action requires a player - skipped (console cannot be moved).");
+            return;
+        }
+        if (server.isBlank()) {
+            return;
+        }
+        ByteArrayDataOutput out = ByteStreams.newDataOutput();
+        out.writeUTF("Connect");
+        out.writeUTF(server);
+        player.sendPluginMessage(plugin, BUNGEE_CHANNEL, out.toByteArray());
     }
 }

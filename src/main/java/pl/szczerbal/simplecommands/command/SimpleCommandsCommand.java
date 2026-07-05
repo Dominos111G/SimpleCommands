@@ -15,11 +15,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Główna komenda administracyjna {@code /simplecommands} (alias {@code /sc}).
+ * The main admin command {@code /simplecommands} (alias {@code /sc}).
  *
- * <p>Pełni rolę dispatchera: na podstawie pierwszego argumentu wybiera odpowiednią
- * {@link SubCommand}. Sama nie zawiera logiki podkomend – tylko routing, sprawdzenie
- * uprawnień i pomoc. Nowe podkomendy dodaje się przez {@link #register(SubCommand)}.
+ * <p>Acts as a dispatcher: based on the first argument it picks the matching
+ * {@link SubCommand}. It contains no sub-command logic itself - only routing, permission
+ * checks and help. New sub-commands are added via {@link #register(SubCommand)}.
  */
 public final class SimpleCommandsCommand implements TabExecutor {
 
@@ -78,7 +78,7 @@ public final class SimpleCommandsCommand implements TabExecutor {
         }
         String[] subArgs = Arrays.copyOfRange(args, 1, args.length);
         List<String> suggestions = sub.tabComplete(sender, subArgs);
-        // Filtrowanie po tym, co użytkownik już wpisał.
+        // Filter by what the user has already typed.
         String current = subArgs[subArgs.length - 1].toLowerCase();
         return suggestions.stream().filter(s -> s.toLowerCase().startsWith(current)).toList();
     }

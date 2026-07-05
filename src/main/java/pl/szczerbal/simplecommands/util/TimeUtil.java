@@ -5,10 +5,10 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Konwersja czasu między czytelnym formatem w YAML a epoch millis w modelu.
+ * Converts time between the human-readable format in YAML and epoch millis in the model.
  *
- * <p>Format w pliku: {@code yyyy-MM-dd HH:mm} (czas lokalny serwera). Pusty/zły
- * wpis traktowany jest jako brak ograniczenia (0).
+ * <p>File format: {@code yyyy-MM-dd HH:mm} (server local time). An empty/invalid entry
+ * is treated as "no limit" (0).
  */
 public final class TimeUtil {
 
@@ -18,7 +18,7 @@ public final class TimeUtil {
     }
 
     /**
-     * @return epoch millis dla tekstu w formacie {@code yyyy-MM-dd HH:mm}, lub 0 gdy puste/niepoprawne.
+     * @return epoch millis for text in the {@code yyyy-MM-dd HH:mm} format, or 0 when empty/invalid.
      */
     public static long parse(String raw) {
         if (raw == null || raw.isBlank()) {
@@ -33,7 +33,7 @@ public final class TimeUtil {
     }
 
     /**
-     * @return tekst {@code yyyy-MM-dd HH:mm} dla epoch millis, lub "" gdy 0.
+     * @return text in {@code yyyy-MM-dd HH:mm} for the given epoch millis, or "" when 0.
      */
     public static String format(long epochMillis) {
         if (epochMillis <= 0) {

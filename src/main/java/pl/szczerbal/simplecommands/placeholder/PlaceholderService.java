@@ -4,11 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Rejestr i silnik podstawiania placeholderów.
+ * Registry and engine for placeholder substitution.
  *
- * <p>Trzyma listę zarejestrowanych {@link Placeholder} i podstawia ich wartości
- * w dowolnym tekście. Nowy placeholder dodaje się przez {@link #register(Placeholder)}
- * – nie trzeba modyfikować tej klasy.
+ * <p>Holds the list of registered {@link Placeholder}s and substitutes their values in
+ * any text. A new placeholder is added via {@link #register(Placeholder)} - this class
+ * doesn't need to change.
  */
 public final class PlaceholderService {
 
@@ -23,11 +23,11 @@ public final class PlaceholderService {
     }
 
     /**
-     * Podstawia wszystkie znane placeholdery w tekście.
+     * Substitutes every known placeholder in the text.
      *
-     * @param input   tekst z placeholderami, np. "tp {player} {x} {y} {z}"
-     * @param context kontekst (nadawca / gracz)
-     * @return tekst z podstawionymi wartościami
+     * @param input   text containing placeholders, e.g. "tp {player} {x} {y} {z}"
+     * @param context context (sender / player)
+     * @return text with substituted values
      */
     public String apply(String input, PlaceholderContext context) {
         if (input == null || input.isEmpty()) {

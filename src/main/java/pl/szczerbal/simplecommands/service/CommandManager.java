@@ -10,11 +10,12 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
- * Fasada wysokiego poziomu nad repozytorium, rejestrem komend i cooldownami.
+ * High-level facade over the repository, the command registry and the cooldowns.
  *
- * <p>Podkomendy administracyjne (create/delete/edit/list/reload/info) operują wyłącznie
- * na tej klasie i nie muszą znać szczegółów persystencji ani rejestracji w CommandMap.
- * To upraszcza je i centralizuje spójność (np. zapis do pliku + rejestracja zawsze idą w parze).
+ * <p>The admin sub-commands (create/delete/edit/list/reload/info) operate solely on this
+ * class and don't need to know the details of persistence or registration in the
+ * CommandMap. This simplifies them and centralizes consistency (e.g. saving to file +
+ * registration always happen together).
  */
 public final class CommandManager {
 
@@ -34,12 +35,12 @@ public final class CommandManager {
     }
 
     /**
-     * Wczytuje komendy z pliku i rejestruje je wszystkie. Wołane przy starcie i reloadzie.
+     * Loads commands from the file and registers them all. Called on startup and reload.
      */
     public void loadAndRegisterAll() {
-        // Uwaga: NIE czyścimy tu cooldownów – reload nie powinien resetować
-        // aktywnych cooldownów graczy. Czyszczone są tylko per komenda przy
-        // jej edycji/usunięciu (patrz update/delete).
+        // Note: we do NOT clear cooldowns here - a reload should not reset players'
+        // active cooldowns. They are cleared only per command when it is edited/deleted
+        // (see update/delete).
         registry.unregisterAll();
         repository.load();
         for (CustomCommand command : repository.all()) {
@@ -49,9 +50,9 @@ public final class CommandManager {
     }
 
     /**
-     * Tworzy nową komendę: zapis do pliku + rejestracja w locie.
+     * Creates a new command: save to file + register on the fly.
      *
-     * @return false jeśli komenda o tej nazwie już istnieje.
+     * @return false if a command with that name already exists.
      */
     public boolean create(CustomCommand command) {
         if (repository.exists(command.getName())) {
@@ -64,9 +65,9 @@ public final class CommandManager {
     }
 
     /**
-     * Usuwa komendę: z pliku, z rejestru i czyści jej cooldowny.
+     * Deletes a command: from the file, from the registry and clears its cooldowns.
      *
-     * @return false jeśli komenda nie istniała.
+     * @return false if the command did not exist.
      */
     public boolean delete(String name) {
         Optional<CustomCommand> removed = repository.remove(name);
@@ -80,7 +81,7 @@ public final class CommandManager {
     }
 
     /**
-     * Nadpisuje istniejącą komendę nową definicją (edycja).
+     * Overwrites an existing command with a new definition (editing).
      */
     public void update(CustomCommand command) {
         repository.put(command);

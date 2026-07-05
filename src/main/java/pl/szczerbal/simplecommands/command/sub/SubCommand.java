@@ -6,36 +6,36 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Pojedyncza podkomenda administracyjna, np. {@code /sc create}.
+ * A single admin sub-command, e.g. {@code /sc create}.
  *
- * <p>Każda podkomenda to osobna klasa (Single Responsibility), a dodanie nowej
- * sprowadza się do implementacji tego interfejsu i zarejestrowania jej w głównej
- * komendzie – bez modyfikowania istniejących (Open/Closed).
+ * <p>Each sub-command is its own class (Single Responsibility), and adding a new one
+ * comes down to implementing this interface and registering it in the main command -
+ * without modifying the existing ones (Open/Closed).
  */
 public interface SubCommand {
 
-    /** @return nazwa podkomendy, np. "create". */
+    /** @return the sub-command name, e.g. "create". */
     String name();
 
-    /** @return uprawnienie wymagane do użycia podkomendy. */
+    /** @return the permission required to use the sub-command. */
     String permission();
 
-    /** @return krótki opis pokazywany w /sc help. */
+    /** @return a short description shown in /sc help. */
     String description();
 
-    /** @return składnia, np. "create <nazwa> <komenda...>". */
+    /** @return the usage, e.g. "create <name> <command...>". */
     String usage();
 
     /**
-     * Wykonuje podkomendę.
+     * Runs the sub-command.
      *
-     * @param sender nadawca
-     * @param args   argumenty BEZ nazwy podkomendy (czyli to, co po /sc create)
+     * @param sender the sender
+     * @param args   the arguments WITHOUT the sub-command name (i.e. what comes after /sc create)
      */
     void execute(CommandSender sender, String[] args);
 
     /**
-     * Podpowiedzi tab-completion dla argumentów tej podkomendy.
+     * Tab-completion suggestions for this sub-command's arguments.
      */
     default List<String> tabComplete(CommandSender sender, String[] args) {
         return Collections.emptyList();

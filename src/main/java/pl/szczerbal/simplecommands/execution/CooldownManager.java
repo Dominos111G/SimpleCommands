@@ -6,22 +6,22 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Menedżer cooldownów per (komenda, gracz).
+ * Cooldown manager keyed by (command, player).
  *
- * <p>Przechowuje moment (epoch millis), do którego dany gracz nie może ponownie użyć
- * danej komendy. Konsola nie podlega cooldownom. Logika jest w pamięci, ale stan można
- * wyeksportować ({@link #snapshot()}) i odtworzyć ({@link #restore(Map)}), dzięki czemu
- * {@code CooldownRepository} zapisuje cooldowny na dysk – przetrwają wyjście gracza
- * oraz restart serwera.
+ * <p>Stores the moment (epoch millis) until which a given player cannot use a given
+ * command again. The console is not subject to cooldowns. The logic is in memory, but
+ * the state can be exported ({@link #snapshot()}) and restored ({@link #restore(Map)}),
+ * which lets {@code CooldownRepository} persist cooldowns to disk - so they survive a
+ * player logout and a server restart.
  */
 public final class CooldownManager {
 
-    // klucz: nazwa komendy -> (UUID gracza -> epoch millis końca cooldownu)
+    // key: command name -> (player UUID -> epoch millis of cooldown end)
     private final Map<String, Map<UUID, Long>> cooldowns = new ConcurrentHashMap<>();
 
     /**
-     * @return pozostały czas cooldownu w sekundach (zaokrąglony w górę),
-     *         lub 0 jeśli gracz może użyć komendy.
+     * @return remaining cooldown time in seconds (rounded up),
+     *         or 0 if the player can use the command.
      */
     public long getRemainingSeconds(String commandName, UUID playerId) {
         Map<UUID, Long> perPlayer = cooldowns.get(commandName);
@@ -34,7 +34,7 @@ public final class CooldownManager {
         }
         long remainingMs = until - System.currentTimeMillis();
         if (remainingMs <= 0) {
-            // Wpis wygasł – sprzątamy go przy okazji odczytu.
+            // Entry expired - clean it up while we're reading it.
             perPlayer.remove(playerId);
             return 0;
         }
@@ -42,7 +42,7 @@ public final class CooldownManager {
     }
 
     /**
-     * Ustawia cooldown dla gracza na podaną liczbę sekund.
+     * Sets a cooldown for the player for the given number of seconds.
      */
     public void apply(String commandName, UUID playerId, long seconds) {
         if (seconds <= 0) {
@@ -53,7 +53,7 @@ public final class CooldownManager {
     }
 
     /**
-     * Usuwa wszystkie cooldowny danej komendy (np. po jej edycji/usunięciu).
+     * Removes all cooldowns of a given command (e.g. after it is edited/deleted).
      */
     public void clear(String commandName) {
         cooldowns.remove(commandName);
@@ -64,8 +64,9 @@ public final class CooldownManager {
     }
 
     /**
-     * @return kopia aktualnych, jeszcze NIEwygasłych cooldownów – bezpieczna do zapisu
-     *         (np. w wątku asynchronicznym), bo nie współdzieli struktur z mapą roboczą.
+     * @return a copy of the current, not-yet-expired cooldowns - safe to save
+     *         (e.g. on an async thread), because it shares no structures with the
+     *         working map.
      */
     public Map<String, Map<UUID, Long>> snapshot() {
         long now = System.currentTimeMillis();
@@ -85,7 +86,7 @@ public final class CooldownManager {
     }
 
     /**
-     * Wczytuje cooldowny z zewnętrznego źródła, pomijając te już wygasłe.
+     * Loads cooldowns from an external source, skipping any that have already expired.
      */
     public void restore(Map<String, Map<UUID, Long>> data) {
         long now = System.currentTimeMillis();

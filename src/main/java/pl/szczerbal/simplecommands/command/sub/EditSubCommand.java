@@ -14,12 +14,12 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * {@code /sc edit <nazwa> <pole> <wartość...>} – edytuje pojedyncze pole komendy.
+ * {@code /sc edit <name> <field> <value...>} - edits a single field of a command.
  *
- * <p>Obsługiwane pola pokrywają cały model: enabled, description, permission,
- * permission-mode, cooldown, execute-as, message, aliases oraz operacje na liście
- * komend (addcommand/removecommand/setcommand) i oknie czasowym (available-from/until).
- * Po zmianie komenda jest natychmiast zapisywana i przeładowywana w locie.
+ * <p>The supported fields cover the whole model: enabled, description, permission,
+ * permission-mode, cooldown, execute-as, message, aliases, plus operations on the command
+ * list (addcommand/removecommand/setcommand) and the time window (available-from/until).
+ * After a change the command is immediately saved and reloaded on the fly.
  */
 public final class EditSubCommand implements SubCommand {
 
@@ -49,12 +49,12 @@ public final class EditSubCommand implements SubCommand {
 
     @Override
     public String description() {
-        return "Edytuje pole istniejącej komendy.";
+        return "Edit a field of an existing command.";
     }
 
     @Override
     public String usage() {
-        return "edit <nazwa> <pole> <wartość...>";
+        return "edit <name> <field> <value...>";
     }
 
     @Override
@@ -107,23 +107,23 @@ public final class EditSubCommand implements SubCommand {
             }
             case "removecommand" -> {
                 List<String> list = new ArrayList<>(current.getCommands());
-                int idx = (int) parseLong(value) - 1; // użytkownik liczy od 1
+                int idx = (int) parseLong(value) - 1; // the user counts from 1
                 if (idx < 0 || idx >= list.size()) {
-                    throw new IllegalArgumentException("nieprawidłowy numer komendy");
+                    throw new IllegalArgumentException("invalid command number");
                 }
                 list.remove(idx);
                 builder.commands(list);
             }
             case "setcommand" -> {
-                // setcommand <index> <komenda...>
+                // setcommand <index> <command...>
                 String[] parts = value.split(" ", 2);
                 if (parts.length < 2) {
-                    throw new IllegalArgumentException("użycie: setcommand <numer> <komenda>");
+                    throw new IllegalArgumentException("usage: setcommand <number> <command>");
                 }
                 List<String> list = new ArrayList<>(current.getCommands());
                 int idx = Integer.parseInt(parts[0]) - 1;
                 if (idx < 0 || idx >= list.size()) {
-                    throw new IllegalArgumentException("nieprawidłowy numer komendy");
+                    throw new IllegalArgumentException("invalid command number");
                 }
                 list.set(idx, parts[1]);
                 builder.commands(list);
@@ -135,13 +135,13 @@ public final class EditSubCommand implements SubCommand {
     }
 
     private long parseTime(String value) {
-        // "none"/"-" czyści okno czasowe.
+        // "none"/"-" clears the time window.
         if (value.equalsIgnoreCase("none") || value.equals("-")) {
             return 0;
         }
         long parsed = TimeUtil.parse(value);
         if (parsed == 0) {
-            throw new IllegalArgumentException("format daty: yyyy-MM-dd HH:mm lub 'none'");
+            throw new IllegalArgumentException("date format: yyyy-MM-dd HH:mm or 'none'");
         }
         return parsed;
     }
@@ -150,7 +150,7 @@ public final class EditSubCommand implements SubCommand {
         try {
             return Long.parseLong(value.trim());
         } catch (NumberFormatException ex) {
-            throw new IllegalArgumentException("oczekiwano liczby");
+            throw new IllegalArgumentException("a number was expected");
         }
     }
 
@@ -180,7 +180,7 @@ public final class EditSubCommand implements SubCommand {
         return List.of();
     }
 
-    /** Wyjątek sygnalizujący nieznane pole – pozwala na osobny komunikat. */
+    /** Exception signalling an unknown field - allows a separate message. */
     private static final class UnknownFieldException extends RuntimeException {
     }
 }

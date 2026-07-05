@@ -26,11 +26,11 @@ import pl.szczerbal.simplecommands.permission.PermissionService;
 import pl.szczerbal.simplecommands.service.CommandManager;
 
 /**
- * Punkt wejścia pluginu SimpleCommands.
+ * Entry point of the SimpleCommands plugin.
  *
- * <p>Pełni rolę "composition root" – tworzy i łączy wszystkie zależności (ręczne DI),
- * dzięki czemu poszczególne klasy nie sięgają po globalne singletony i pozostają
- * łatwe do testowania. Sam plugin nie zawiera logiki domenowej.
+ * <p>Acts as the "composition root": it creates and wires together every dependency
+ * (manual DI), so individual classes don't reach for global singletons and stay easy
+ * to test. The plugin class itself holds no domain logic.
  */
 public final class SimpleCommands extends JavaPlugin {
 
@@ -41,55 +41,57 @@ public final class SimpleCommands extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        // 1. Konfiguracja i komunikaty (komunikaty trzymane w osobnym lang.yml)
+        // 1. Configuration and messages (messages live in a separate lang.yml)
         saveDefaultConfig();
         this.messages = new Messages();
         this.messages.load(loadLanguageConfig());
 
-        // 2. Placeholdery (rejestrujemy wbudowane; łatwo dodać kolejne)
+        // 2. Placeholders (register the built-in ones; adding more is easy)
         PlaceholderService placeholderService = new PlaceholderService();
         placeholderService.registerAll(StandardPlaceholders.all());
 
-        // 3. Usługi pomocnicze
+        // 3. Helper services
         PermissionService permissionService = new PermissionService();
         this.cooldownManager = new CooldownManager();
         this.cooldownRepository = new CooldownRepository(this);
         CommandExecutorService executorService =
-                new CommandExecutorService(permissionService, cooldownManager, placeholderService, messages);
+                new CommandExecutorService(this, permissionService, cooldownManager, placeholderService, messages);
 
-        // 4. Rejestr dynamicznych komend + repozytorium + fasada
+        // Outgoing plugin channel for proxy actions ([server]/[connect] -> Velocity/BungeeCord)
+        getServer().getMessenger().registerOutgoingPluginChannel(this, "BungeeCord");
+
+        // 4. Dynamic command registry + repository + facade
         CommandRegistry registry = new CommandRegistry(this, executorService);
         CommandRepository repository = new CommandRepository(this);
         this.commandManager = new CommandManager(this, repository, registry, cooldownManager);
 
-        // 5. Załaduj i zarejestruj komendy użytkownika
+        // 5. Load and register user-defined commands
         commandManager.loadAndRegisterAll();
 
-        // 6. Odtwórz cooldowny zapisane na dysku (przetrwały restart/wyjście gracza)
+        // 6. Restore cooldowns saved to disk (survived restart / player logout)
         cooldownManager.restore(cooldownRepository.load());
 
-        // 7. Komenda administracyjna /simplecommands (/sc)
+        // 7. Admin command /simplecommands (/sc)
         registerAdminCommand();
 
-        // 8. Listener zapisujący cooldowny przy wyjściu gracza
+        // 8. Listener that persists cooldowns when a player quits
         getServer().getPluginManager().registerEvents(
                 new CooldownPersistenceListener(this, cooldownManager, cooldownRepository), this);
 
-        // 9. Informacja o integracjach
+        // 9. Integration info
         if (permissionService.isLuckPermsPresent()) {
-            getLogger().info("Wykryto LuckPerms – tryb uprawnień PERMISSION w pełni wspierany.");
+            getLogger().info("LuckPerms detected - PERMISSION mode fully supported.");
         }
-        getLogger().info("SimpleCommands włączony. Załadowano " + commandManager.size() + " komend.");
+        getLogger().info("SimpleCommands enabled. Loaded " + commandManager.size() + " commands.");
     }
 
     @Override
     public void onDisable() {
-        // Zapis cooldownów synchronicznie – przy wyłączaniu nie można już planować
-        // zadań asynchronicznych.
+        // Save cooldowns synchronously - async tasks can no longer be scheduled on disable.
         if (cooldownManager != null && cooldownRepository != null) {
             cooldownRepository.save(cooldownManager.snapshot());
         }
-        // Czyste wyrejestrowanie, by po przeładowaniu pluginu nie zostawały "duchy".
+        // Clean unregistration so reloading the plugin doesn't leave "ghost" commands.
         if (commandManager != null) {
             commandManager.unregisterAll();
         }
@@ -106,7 +108,7 @@ public final class SimpleCommands extends JavaPlugin {
 
         PluginCommand command = getCommand("simplecommands");
         if (command == null) {
-            getLogger().severe("Nie znaleziono komendy 'simplecommands' w plugin.yml!");
+            getLogger().severe("Command 'simplecommands' not found in plugin.yml!");
             return;
         }
         command.setExecutor(root);
@@ -114,8 +116,8 @@ public final class SimpleCommands extends JavaPlugin {
     }
 
     /**
-     * Przeładowuje config.yml oraz komunikaty z lang.yml.
-     * Komendy przeładowuje {@link CommandManager}.
+     * Reloads config.yml and the messages from lang.yml.
+     * Commands are reloaded by {@link CommandManager}.
      */
     public void reloadAllConfig() {
         reloadConfig();
@@ -123,8 +125,8 @@ public final class SimpleCommands extends JavaPlugin {
     }
 
     /**
-     * Wczytuje plik lang.yml (kopiuje domyślny z JAR-a przy pierwszym uruchomieniu).
-     * Komunikaty są celowo oddzielone od config.yml, by ułatwić tłumaczenia.
+     * Loads lang.yml (copies the default from the JAR on first run).
+     * Messages are deliberately kept out of config.yml to make translations easier.
      */
     private FileConfiguration loadLanguageConfig() {
         File langFile = new File(getDataFolder(), "lang.yml");

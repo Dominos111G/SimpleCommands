@@ -5,15 +5,15 @@ import org.bukkit.command.CommandSender;
 import pl.szczerbal.simplecommands.model.CustomCommand;
 
 /**
- * Centralne miejsce decydujące, czy dany nadawca może użyć komendy.
+ * Central place that decides whether a given sender may use a command.
  *
- * <p>Obsługuje trzy tryby ({@link PermissionMode}). Tryb PERMISSION opiera się na
- * standardowym {@code sender.hasPermission(node)} – dzięki temu integracja z
- * LuckPerms (oraz dowolnym innym pluginem uprawnień) działa automatycznie, bo
- * LuckPerms wpina się w mechanizm uprawnień Bukkit.
+ * <p>Supports three modes ({@link PermissionMode}). The PERMISSION mode relies on the
+ * standard {@code sender.hasPermission(node)} - this means integration with LuckPerms
+ * (and any other permission plugin) works automatically, because LuckPerms hooks into
+ * the Bukkit permission system.
  *
- * <p>Obecność LuckPerms jest wykrywana tylko po to, by zalogować informację i
- * w przyszłości umożliwić rozszerzenia (np. sprawdzanie grup) bez twardej zależności.
+ * <p>LuckPerms presence is detected only to log information and to allow future
+ * extensions (e.g. group checks) without a hard dependency.
  */
 public final class PermissionService {
 
@@ -28,7 +28,7 @@ public final class PermissionService {
     }
 
     /**
-     * @return true jeśli nadawca ma prawo wykonać tę komendę.
+     * @return true if the sender is allowed to run this command.
      */
     public boolean canUse(CommandSender sender, CustomCommand command) {
         return switch (command.getPermissionMode()) {
@@ -36,7 +36,7 @@ public final class PermissionService {
             case OP -> sender.isOp();
             case PERMISSION -> {
                 String node = command.getPermission();
-                // Brak zdefiniowanego node = traktujemy jak dostępne dla wszystkich.
+                // No defined node = treat as available to everyone.
                 yield node == null || node.isBlank() || sender.hasPermission(node);
             }
         };

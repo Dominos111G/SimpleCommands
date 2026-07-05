@@ -6,7 +6,7 @@ import pl.szczerbal.simplecommands.config.Messages;
 import pl.szczerbal.simplecommands.service.CommandManager;
 
 /**
- * {@code /sc reload} – przeładowuje config.yml oraz wszystkie komendy bez restartu serwera.
+ * {@code /sc reload} - reloads config.yml and all commands without restarting the server.
  */
 public final class ReloadSubCommand implements SubCommand {
 
@@ -32,7 +32,7 @@ public final class ReloadSubCommand implements SubCommand {
 
     @Override
     public String description() {
-        return "Przeładowuje konfigurację i komendy.";
+        return "Reload the configuration and commands.";
     }
 
     @Override
@@ -42,8 +42,8 @@ public final class ReloadSubCommand implements SubCommand {
 
     @Override
     public void execute(CommandSender sender, String[] args) {
-        plugin.reloadAllConfig();           // odświeża config.yml + komunikaty
-        manager.loadAndRegisterAll();       // ponownie ładuje i rejestruje komendy
+        plugin.reloadAllConfig();           // refreshes config.yml + messages
+        manager.loadAndRegisterAll();       // reloads and re-registers commands
         messages.send(sender, "reload-success", "count", String.valueOf(manager.size()));
     }
 }

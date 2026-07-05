@@ -12,12 +12,12 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Zapisuje cooldowny na dysk, gdy gracz opuszcza serwer.
+ * Persists cooldowns to disk when a player leaves the server.
  *
- * <p>Dzięki temu, jeśli serwer padnie między wyjściem gracza a jego ponownym
- * wejściem, cooldown nie przepadnie. Snapshot tworzony jest na głównym wątku
- * (spójny odczyt), a sam zapis pliku trafia do wątku asynchronicznego, by nie
- * blokować logiki serwera.
+ * <p>This way, if the server crashes between a player leaving and rejoining, their
+ * cooldown is not lost. The snapshot is taken on the main thread (consistent read),
+ * while the file write itself is offloaded to an async thread so it doesn't block the
+ * server logic.
  */
 public final class CooldownPersistenceListener implements Listener {
 
@@ -35,7 +35,7 @@ public final class CooldownPersistenceListener implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        // Kopia stanu robiona synchronicznie – bezpieczna do zapisu w innym wątku.
+        // Copy of the state taken synchronously - safe to write on another thread.
         final Map<String, Map<UUID, Long>> snapshot = cooldownManager.snapshot();
         new BukkitRunnable() {
             @Override

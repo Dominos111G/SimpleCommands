@@ -10,16 +10,17 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Komenda Bukkit reprezentująca pojedynczą komendę utworzoną przez administratora.
+ * A Bukkit command representing a single command created by an administrator.
  *
- * <p>Rozszerza {@link org.bukkit.command.Command}, dzięki czemu możemy ją zarejestrować
- * bezpośrednio w {@code CommandMap} serwera – gracz wpisuje np. {@code /spawn} zamiast
- * {@code /sc spawn}. Sama klasa nie zawiera logiki biznesowej – deleguje wykonanie do
- * {@link CommandExecutorService}, a jedynie trzyma referencję do definicji
- * {@link CustomCommand}.
+ * <p>It extends {@link org.bukkit.command.Command} so we can register it directly into
+ * the server's {@code CommandMap} - the player types e.g. {@code /spawn} instead of
+ * {@code /sc spawn}. The class contains no business logic - it delegates execution to
+ * {@link CommandExecutorService} and merely holds a reference to the {@link CustomCommand}
+ * definition.
  *
- * <p>Definicja jest przechowywana w polu mutowalnym, aby po edycji komendy ({@code /sc edit})
- * podmienić ją bez wyrejestrowywania i ponownej rejestracji w mapie komend.
+ * <p>The definition is stored in a mutable field so that after a command is edited
+ * ({@code /sc edit}) it can be swapped without unregistering and re-registering it in the
+ * command map.
  */
 public final class DynamicCommand extends Command {
 
@@ -36,13 +37,13 @@ public final class DynamicCommand extends Command {
     private void applyMetadata(CustomCommand def) {
         setDescription(def.getDescription() == null ? "" : def.getDescription());
         setAliases(def.getAliases() == null ? Collections.emptyList() : def.getAliases());
-        // Celowo NIE ustawiamy setPermission() – sprawdzanie uprawnień obsługuje
-        // PermissionService, bo wspieramy tryby EVERYONE/OP/PERMISSION.
+        // We deliberately do NOT call setPermission() - permission checks are handled by
+        // PermissionService, because we support the EVERYONE/OP/PERMISSION modes.
         setPermission(null);
     }
 
     /**
-     * Podmienia definicję (np. po /sc edit) i odświeża metadane komendy.
+     * Swaps the definition (e.g. after /sc edit) and refreshes the command's metadata.
      */
     public void updateDefinition(CustomCommand newDefinition) {
         this.definition = newDefinition;
@@ -61,7 +62,7 @@ public final class DynamicCommand extends Command {
 
     @Override
     public @NotNull List<String> tabComplete(@NotNull CommandSender sender, @NotNull String alias, @NotNull String[] args) {
-        // Komendy użytkownika nie mają zdefiniowanych argumentów – brak podpowiedzi.
+        // User commands have no defined arguments - no suggestions.
         return Collections.emptyList();
     }
 }

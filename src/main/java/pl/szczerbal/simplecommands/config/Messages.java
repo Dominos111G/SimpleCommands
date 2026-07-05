@@ -8,11 +8,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Wszystkie komunikaty pluginu w jednym miejscu, ładowane z config.yml.
+ * All plugin messages in one place, loaded from lang.yml.
  *
- * <p>Centralizacja tekstów ułatwia tłumaczenie i utrzymanie. Każdy komunikat może
- * zawierać kody kolorów ({@code &a}, {@code &#RRGGBB}) oraz proste zmienne
- * {@code %nazwa%}, podstawiane metodą {@link #format}.
+ * <p>Centralizing the texts makes translation and maintenance easier. Each message can
+ * contain color codes ({@code &a}, {@code &#RRGGBB}) and simple variables
+ * {@code %name%} substituted by the {@link #format} method.
  */
 public final class Messages {
 
@@ -20,8 +20,8 @@ public final class Messages {
     private String prefix = "";
 
     /**
-     * Wczytuje komunikaty z sekcji "messages" w konfiguracji. Brakujące klucze
-     * uzupełniane są wartościami domyślnymi, więc plugin nigdy nie wyświetli "null".
+     * Loads messages from the "messages" section of the config. Missing keys are filled
+     * in with default values, so the plugin never displays "null".
      */
     public void load(FileConfiguration config) {
         messages.clear();
@@ -35,13 +35,13 @@ public final class Messages {
     }
 
     public String raw(String key) {
-        return messages.getOrDefault(key, "&c[brak komunikatu: " + key + "]");
+        return messages.getOrDefault(key, "&c[missing message: " + key + "]");
     }
 
     /**
-     * Zwraca sformatowany komunikat: prefiks + kolory + podstawione zmienne {@code %x%}.
+     * Returns a formatted message: prefix + colors + substituted variables {@code %x%}.
      *
-     * @param replacements pary klucz, wartość, klucz, wartość, ...
+     * @param replacements key, value, key, value, ... pairs
      */
     public String format(String key, String... replacements) {
         String text = raw(key);

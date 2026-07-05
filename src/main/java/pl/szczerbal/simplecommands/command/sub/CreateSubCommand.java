@@ -9,11 +9,11 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * {@code /sc create <nazwa> <komenda do wykonania...>}
+ * {@code /sc create <name> <command to run...>}
  *
- * <p>Tworzy nową komendę z rozsądnymi domyślnymi ustawieniami. Wszystko po nazwie jest
- * traktowane jako pojedyncza komenda do wykonania – kolejne komendy można dodać przez
- * {@code /sc edit <nazwa> addcommand ...}.
+ * <p>Creates a new command with sensible default settings. Everything after the name is
+ * treated as a single command to run - more commands can be added later with
+ * {@code /sc edit <name> addcommand ...}.
  */
 public final class CreateSubCommand implements SubCommand {
 
@@ -37,12 +37,12 @@ public final class CreateSubCommand implements SubCommand {
 
     @Override
     public String description() {
-        return "Tworzy nową komendę.";
+        return "Create a new command.";
     }
 
     @Override
     public String usage() {
-        return "create <nazwa> <komenda do wykonania...>";
+        return "create <name> <command to run...>";
     }
 
     @Override
@@ -58,14 +58,14 @@ public final class CreateSubCommand implements SubCommand {
             return;
         }
 
-        // Wszystko po nazwie = pierwsza komenda do wykonania.
+        // Everything after the name = the first command to run.
         String commandLine = String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length));
 
         CustomCommand command = CustomCommand.builder(name)
-                .description("Komenda utworzona w grze.")
+                .description("Command created in-game.")
                 .permission("simplecommands.cmd." + name)
                 .commands(List.of(commandLine))
-                .message("&aWykonano komendę.")
+                .message("&aCommand executed.")
                 .build();
 
         if (manager.create(command)) {

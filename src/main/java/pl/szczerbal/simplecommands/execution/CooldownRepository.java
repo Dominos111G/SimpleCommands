@@ -12,13 +12,13 @@ import java.util.UUID;
 import java.util.logging.Level;
 
 /**
- * Persystencja cooldownów do pliku {@code cooldowns.yml}.
+ * Persistence of cooldowns to the {@code cooldowns.yml} file.
  *
- * <p>Odpowiada wyłącznie za zapis/odczyt na dysk (Single Responsibility) – logikę
- * czasu trzyma {@link CooldownManager}. Dzięki temu cooldowny przeżywają wyjście
- * gracza i restart serwera.
+ * <p>Responsible only for reading/writing to disk (Single Responsibility) - the time
+ * logic stays in {@link CooldownManager}. This is what makes cooldowns survive a player
+ * logout and a server restart.
  *
- * <p>Format pliku:
+ * <p>File format:
  * <pre>
  * cooldowns:
  *   spawn:
@@ -36,7 +36,7 @@ public final class CooldownRepository {
     }
 
     /**
-     * Wczytuje zapisane cooldowny. Uszkodzone wpisy (zły UUID) są pomijane.
+     * Loads saved cooldowns. Corrupted entries (bad UUID) are skipped.
      */
     public Map<String, Map<UUID, Long>> load() {
         Map<String, Map<UUID, Long>> result = new HashMap<>();
@@ -60,7 +60,7 @@ public final class CooldownRepository {
                 try {
                     perPlayer.put(UUID.fromString(rawUuid), section.getLong(rawUuid));
                 } catch (IllegalArgumentException ex) {
-                    plugin.getLogger().warning("Pominięto błędny UUID w cooldowns.yml: " + rawUuid);
+                    plugin.getLogger().warning("Skipped invalid UUID in cooldowns.yml: " + rawUuid);
                 }
             }
             if (!perPlayer.isEmpty()) {
@@ -71,8 +71,8 @@ public final class CooldownRepository {
     }
 
     /**
-     * Zapisuje przekazany snapshot cooldownów do pliku. Bezpieczne do wywołania
-     * w wątku asynchronicznym, o ile {@code data} to niezmieniana kopia.
+     * Saves the given cooldown snapshot to the file. Safe to call on an async thread,
+     * as long as {@code data} is an unmodified copy.
      */
     public synchronized void save(Map<String, Map<UUID, Long>> data) {
         YamlConfiguration yaml = new YamlConfiguration();
@@ -82,7 +82,7 @@ public final class CooldownRepository {
         try {
             yaml.save(file);
         } catch (IOException ex) {
-            plugin.getLogger().log(Level.SEVERE, "Nie udało się zapisać cooldowns.yml", ex);
+            plugin.getLogger().log(Level.SEVERE, "Failed to save cooldowns.yml", ex);
         }
     }
 }

@@ -34,6 +34,14 @@ SimpleCommands lets server admins define custom commands in a simple config file
 - Optional `available-from` / `available-until` window
 - Great for events, sales, and limited‑time rewards
 
+### 🌐 Proxy Support (Velocity / BungeeCord)
+- Move players between servers with the `[server] <name>` action tag
+- Works where plain proxy commands (`/server`) can't — sent via plugin messaging
+
+### 🛡️ Loop‑Safe Execution
+- A command that (directly or indirectly) calls itself is detected and aborted
+- No `StackOverflowError`, no server crash from a misconfigured command
+
 ### ♻️ Live Reload & Translations
 - `/sc reload` applies changes without a restart
 - Every message lives in `lang.yml` — fully translatable
@@ -183,6 +191,27 @@ commands:
     message: "&aYou received the starter kit! Come back tomorrow."
 ```
 
+### Proxy Server Switch (Velocity / BungeeCord)
+
+Proxy commands like `/server` **cannot** be run as a normal command entry — they run on
+the backend, not the proxy. Use the `[server]` (or `[connect]`) action tag instead:
+
+```yaml
+commands:
+  lobby:
+    enabled: true
+    permission-mode: EVERYONE
+    execute-as: PLAYER
+    aliases: [ hub ]
+    commands:
+      - "[server] lobby"
+    message: "&bSending you to the lobby..."
+```
+
+**Proxy-side requirements:**
+- Velocity: `velocity.toml` → `bungee-plugin-message-channel = true` (default)
+- Paper backend: `spigot.yml` → `settings.bungeecord: true`
+
 ### Time-Limited Event Command
 
 ```yaml
@@ -228,12 +257,22 @@ commands:
 2. The commands in the `commands:` list have no leading `/`
 3. Placeholders are spelled correctly (`{player}`, not `%player%`)
 
+### `/server` (proxy) says "unknown command"
+
+Proxy commands can't run on the backend. Use the action tag instead of a plain command:
+1. Write `"[server] lobby"` (not `"server lobby"`) in the `commands:` list
+2. Velocity: `velocity.toml` → `bungee-plugin-message-channel = true`
+3. Paper backend: `spigot.yml` → `settings.bungeecord: true`
+
+> Note: cooldowns are stored per backend server, not shared across the whole network.
+
 ## 📈 Performance
 
 SimpleCommands is lightweight and built for clean performance:
 
 - ✅ Commands registered directly into the server's `CommandMap`
 - ✅ Cooldowns saved asynchronously (no main-thread file I/O on quit)
+- ✅ Recursive commands detected and aborted (no infinite loops / crashes)
 - ✅ No external dependencies (LuckPerms optional, soft-depend)
 - ✅ Single JAR runs across 1.20.x–1.21.x
 - ✅ Main-thread safe execution
@@ -246,6 +285,10 @@ SimpleCommands is lightweight and built for clean performance:
 - [ ] In-game GUI editor for commands
 - [ ] Periodic cooldown auto-save
 - [ ] Per-command usage statistics
+
+**1.0.1**
+- Added proxy server switching via `[server]` / `[connect]` action tags (Velocity/BungeeCord).
+- Added infinite-loop protection: recursive commands are now detected and aborted safely.
 
 **1.0.0**
 - Initial release: custom commands, player/console execution, persistent cooldowns, permissions (EVERYONE/OP/PERMISSION), aliases, placeholders, time windows, live reload, translatable messages.
@@ -272,6 +315,6 @@ Found a bug or want a feature? [Open an issue](https://github.com/Dominos111G/Si
 
 ---
 
-**Version:** 1.0.0  
+**Version:** 1.0.1  
 **Minecraft:** 1.20+  
 **Made with ❤️ for Minecraft Players**

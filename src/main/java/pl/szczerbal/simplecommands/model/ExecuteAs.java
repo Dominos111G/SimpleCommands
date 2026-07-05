@@ -1,18 +1,18 @@
 package pl.szczerbal.simplecommands.model;
 
 /**
- * Określa, kto wykonuje listę komend zdefiniowanych w {@link CustomCommand}.
+ * Defines who runs the list of commands declared in a {@link CustomCommand}.
  *
- * <p>PLAYER  – komendy wykonuje gracz, który wpisał komendę (z jego uprawnieniami).
- * <p>CONSOLE – komendy wykonuje konsola serwera (pełne uprawnienia).
+ * <p>PLAYER  - the commands run as the player who typed the command (with their permissions).
+ * <p>CONSOLE - the commands run as the server console (full permissions).
  */
 public enum ExecuteAs {
     PLAYER,
     CONSOLE;
 
     /**
-     * Bezpieczne parsowanie wartości z konfiguracji – nieznana/null wartość
-     * domyślnie zwraca {@link #PLAYER}, dzięki czemu błąd w YAML nie wywala pluginu.
+     * Safe parsing of a config value - an unknown/null value defaults to {@link #PLAYER},
+     * so a typo in the YAML won't crash the plugin.
      */
     public static ExecuteAs fromString(String raw) {
         if (raw == null) {

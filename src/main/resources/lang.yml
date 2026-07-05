@@ -11,7 +11,7 @@
 # ------------------------------------------------------------
 
 # Prepended to every plugin message. Set to "" to disable the prefix.
-prefix: "&8[&bSimpleCommands&8]&r "
+prefix: "&8[&bSC&8]&r "
 
 messages:
 

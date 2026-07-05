@@ -7,15 +7,15 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Niezmienny (immutable) model pojedynczej komendy utworzonej przez administratora.
+ * Immutable model of a single command created by an administrator.
  *
- * <p>Klasa reprezentuje wyłącznie DANE – nie zawiera logiki wykonania, rejestracji
- * ani I/O. Dzięki temu jest łatwa do testowania i zgodna z zasadą Single
- * Responsibility. Logika jest w osobnych serwisach
+ * <p>This class represents DATA only - it contains no execution, registration or I/O
+ * logic. That keeps it easy to test and compliant with the Single Responsibility
+ * principle. The logic lives in dedicated services
  * ({@code CommandExecutorService}, {@code CommandRegistry}, {@code CommandRepository}).
  *
- * <p>Obiekty tworzy się przez {@link Builder}, co eliminuje konstruktory z kilkunastoma
- * argumentami i pozwala na sensowne wartości domyślne.
+ * <p>Instances are built through the {@link Builder}, which avoids constructors with a
+ * dozen arguments and provides sensible defaults.
  */
 public final class CustomCommand {
 
@@ -23,18 +23,18 @@ public final class CustomCommand {
     private final boolean enabled;
     private final String description;
 
-    // --- Uprawnienia ---
+    // --- Permissions ---
     private final PermissionMode permissionMode;
-    private final String permission;           // używane gdy permissionMode == PERMISSION
+    private final String permission;           // used when permissionMode == PERMISSION
 
     private final List<String> aliases;
     private final long cooldownSeconds;
     private final ExecuteAs executeAs;
-    private final List<String> commands;        // lista komend wykonywanych po kolei
-    private final String message;               // wiadomość po wykonaniu (może być pusta)
+    private final List<String> commands;        // commands executed in order
+    private final String message;               // message sent after execution (may be empty)
 
-    // --- Okno czasowej dostępności (opcjonalne) ---
-    // 0 oznacza "brak ograniczenia". Wartości to epoch millis.
+    // --- Optional time availability window ---
+    // 0 means "no limit". Values are epoch millis.
     private final long availableFrom;
     private final long availableUntil;
 
@@ -102,15 +102,15 @@ public final class CustomCommand {
     }
 
     /**
-     * @return true jeśli komenda ma zdefiniowane okno czasowej dostępności.
+     * @return true if the command has a defined time availability window.
      */
     public boolean hasTimeWindow() {
         return availableFrom > 0 || availableUntil > 0;
     }
 
     /**
-     * @return true jeśli komenda jest aktualnie dostępna względem okna czasowego.
-     *         Brak okna => zawsze dostępna.
+     * @return true if the command is currently available relative to its time window.
+     *         No window => always available.
      */
     public boolean isWithinTimeWindow(long now) {
         if (availableFrom > 0 && now < availableFrom) {
@@ -120,7 +120,7 @@ public final class CustomCommand {
     }
 
     /**
-     * @return kopia tej komendy zmodyfikowana przez podany builder (do edycji).
+     * @return a builder pre-filled with this command's values (used for editing).
      */
     public Builder toBuilder() {
         return new Builder(name)
@@ -142,7 +142,7 @@ public final class CustomCommand {
     }
 
     /**
-     * Builder z rozsądnymi wartościami domyślnymi.
+     * Builder with sensible defaults.
      */
     public static final class Builder {
         private final String name;

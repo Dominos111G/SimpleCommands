@@ -38,6 +38,8 @@
 #
 # commands:        The list of commands executed in order, top to bottom.
 #                  Do not include the leading slash. Supports placeholders.
+#                  A command that calls itself (directly or indirectly) is
+#                  detected and aborted - it will NOT crash the server.
 #
 # message:         Optional message sent to the player after execution.
 #                  Supports color codes and placeholders. Leave "" for none.
@@ -46,6 +48,21 @@
 # available-until: Optional. Command stops working AFTER this date/time.
 #                  Format: yyyy-MM-dd HH:mm (server local time).
 #                  Great for events, sales, limited-time rewards.
+#
+# ------------------------------------------------------------
+#  PROXY ACTIONS (Velocity / BungeeCord)
+# ------------------------------------------------------------
+# Proxy commands like /server DO NOT work through a normal command entry,
+# because commands run on the backend server, not on the proxy.
+# To move a player to another proxy server, use the special action tag:
+#
+#   commands:
+#     - "[server] lobby"      # sends the player to the "lobby" server
+#     - "[connect] lobby"     # same thing (alias)
+#
+# Requirements on the proxy side:
+#   Velocity:   velocity.toml  ->  bungee-plugin-message-channel = true (default)
+#   Paper:      spigot.yml     ->  settings.bungeecord: true
 #
 # ------------------------------------------------------------
 #  PLACEHOLDERS (usable in commands & message)
@@ -70,13 +87,28 @@ commands:
     permission-mode: PERMISSION
     permission: simplecommands.cmd.spawn
     aliases:
-      - lobby
-      - hub
+      - spawnpoint
     cooldown: 5
     execute-as: CONSOLE
     commands:
       - "tp {player} 0 78 0"
     message: "&aTeleported to spawn."
+
+  # Sends the player to another server on the proxy (Velocity/BungeeCord).
+  # Uses the [server] action tag - a plain "server lobby" entry would NOT work,
+  # because /server is a proxy command and can't run on the backend.
+  lobby:
+    enabled: true
+    description: "Move to the lobby server."
+    permission-mode: EVERYONE
+    permission: ""
+    aliases:
+      - hub
+    cooldown: 3
+    execute-as: PLAYER
+    commands:
+      - "[server] lobby"
+    message: "&bSending you to the lobby..."
 
   # Pure "message only" command - no commands executed, just a chat message.
   # Open to everyone, no permission needed.

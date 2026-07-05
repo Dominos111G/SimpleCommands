@@ -15,6 +15,7 @@ group = "pl.szczerbal.simplecommands"
 val targetVersion = project.properties["mcVersion"]?.toString() ?: "1.21"
 
 val supportedVersions = mapOf(
+    "1.20" to "1.20-R0.1-SNAPSHOT",
     "1.20.1" to "1.20.1-R0.1-SNAPSHOT",
     "1.20.2" to "1.20.2-R0.1-SNAPSHOT",
     "1.20.4" to "1.20.4-R0.1-SNAPSHOT",

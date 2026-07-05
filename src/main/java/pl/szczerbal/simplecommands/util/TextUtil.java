@@ -6,12 +6,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Pomocnik do kolorowania tekstu.
+ * Helper for coloring text.
  *
- * <p>Obsługuje klasyczne kody {@code &a}, {@code &c} itd. oraz kolory HEX w formacie
- * {@code &#RRGGBB}. Celowo używamy {@code net.md_5.bungee.api.ChatColor} (dostępne
- * w Paper/Spigot), aby utrzymać kompatybilność od 1.20 do najnowszych wersji bez
- * uzależniania kodu od konkretnego API Adventure danej wersji.
+ * <p>Supports classic codes like {@code &a}, {@code &c}, etc. as well as HEX colors in
+ * the {@code &#RRGGBB} format. We deliberately use {@code net.md_5.bungee.api.ChatColor}
+ * (available in Paper/Spigot) to keep compatibility from 1.20 to the latest versions
+ * without tying the code to a specific version's Adventure API.
  */
 public final class TextUtil {
 
@@ -24,7 +24,7 @@ public final class TextUtil {
         if (input == null || input.isEmpty()) {
             return "";
         }
-        // Najpierw zamieniamy kody HEX, potem klasyczne kody '&'.
+        // Convert HEX codes first, then the classic '&' codes.
         Matcher matcher = HEX_PATTERN.matcher(input);
         StringBuilder sb = new StringBuilder();
         while (matcher.find()) {

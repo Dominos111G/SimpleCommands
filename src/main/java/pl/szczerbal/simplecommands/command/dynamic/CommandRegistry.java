@@ -13,26 +13,26 @@ import java.util.Map;
 import java.util.logging.Level;
 
 /**
- * Rejestruje i wyrejestrowuje komendy użytkownika bezpośrednio w {@link CommandMap}
- * serwera – to mechanizm pozwalający na komendy typu {@code /spawn} bez podkomendy.
+ * Registers and unregisters user commands directly in the server's {@link CommandMap} -
+ * this is the mechanism that enables commands like {@code /spawn} without a subcommand.
  *
- * <p>Korzystamy z {@code Server#getCommandMap()} oraz {@code CommandMap#getKnownCommands()}
- * udostępnianych przez Paper. Są one stabilne w całym zakresie 1.20–1.21, dzięki czemu
- * jeden JAR działa na wielu wersjach bez refleksji po prywatnych polach CraftBukkit.
+ * <p>We use {@code Server#getCommandMap()} and {@code CommandMap#getKnownCommands()}
+ * exposed by Paper. These are stable across the whole 1.20-1.21 range, so a single JAR
+ * works on many versions without reflecting into CraftBukkit's private fields.
  *
- * <p>Klasa pilnuje czystego wyrejestrowania (komenda + wszystkie aliasy + wpisy z
- * prefiksem fallback), aby {@code reload} nie zostawiał "duchów" w mapie komend.
+ * <p>The class ensures clean unregistration (command + all aliases + entries with the
+ * fallback prefix) so that {@code reload} doesn't leave "ghosts" in the command map.
  */
 public final class CommandRegistry {
 
-    /** Prefiks fallback – pod nim Bukkit rejestruje też wariant /simplecommands:nazwa. */
+    /** Fallback prefix - Bukkit also registers the /simplecommands:name variant under it. */
     private static final String FALLBACK_PREFIX = "simplecommands";
 
     private final Plugin plugin;
     private final CommandExecutorService executorService;
     private final CommandMap commandMap;
 
-    // Nazwa komendy -> zarejestrowany obiekt, abyśmy mogli go później usunąć/zaktualizować.
+    // Command name -> the registered object, so we can later remove/update it.
     private final Map<String, DynamicCommand> registered = new HashMap<>();
 
     public CommandRegistry(Plugin plugin, CommandExecutorService executorService) {
@@ -42,8 +42,8 @@ public final class CommandRegistry {
     }
 
     /**
-     * Rejestruje pojedynczą komendę. Jeśli komenda o tej nazwie była już zarejestrowana
-     * przez nas, najpierw ją usuwa (idempotentnie).
+     * Registers a single command. If a command with this name was already registered by
+     * us, it is removed first (idempotent).
      */
     public void register(CustomCommand definition) {
         unregister(definition.getName());
@@ -54,7 +54,7 @@ public final class CommandRegistry {
     }
 
     /**
-     * Wyrejestrowuje komendę wraz z aliasami i wariantami z prefiksem fallback.
+     * Unregisters a command along with its aliases and fallback-prefixed variants.
      */
     public void unregister(String name) {
         DynamicCommand existing = registered.remove(name.toLowerCase());
@@ -63,18 +63,18 @@ public final class CommandRegistry {
         }
         try {
             Map<String, Command> known = commandMap.getKnownCommands();
-            // Usuwamy każdy wpis wskazujący na NASZ obiekt komendy (główna nazwa,
-            // aliasy oraz warianty "fallback:nazwa").
+            // Remove every entry pointing to OUR command object (main name, aliases and
+            // the "fallback:name" variants).
             known.values().removeIf(cmd -> cmd == existing);
             existing.unregister(commandMap);
         } catch (Throwable t) {
-            plugin.getLogger().log(Level.WARNING, "Nie udało się czysto wyrejestrować /" + name, t);
+            plugin.getLogger().log(Level.WARNING, "Failed to cleanly unregister /" + name, t);
         }
     }
 
     /**
-     * Aktualizuje definicję już zarejestrowanej komendy. Jeśli zmieniły się aliasy,
-     * wykonuje pełną ponowną rejestrację, aby mapa komend była spójna.
+     * Updates the definition of an already-registered command. If the aliases changed, it
+     * performs a full re-registration so the command map stays consistent.
      */
     public void update(CustomCommand definition) {
         DynamicCommand existing = registered.get(definition.getName());
@@ -84,14 +84,14 @@ public final class CommandRegistry {
         }
         boolean aliasesChanged = !existing.getDefinition().getAliases().equals(definition.getAliases());
         if (aliasesChanged) {
-            register(definition); // register() najpierw wyrejestrowuje starą wersję
+            register(definition); // register() unregisters the old version first
         } else {
             existing.updateDefinition(definition);
         }
     }
 
     /**
-     * Wyrejestrowuje wszystkie komendy zarządzane przez plugin (np. przy reloadzie/wyłączeniu).
+     * Unregisters all commands managed by the plugin (e.g. on reload/disable).
      */
     public void unregisterAll() {
         for (String name : new HashMap<>(registered).keySet()) {
@@ -101,15 +101,15 @@ public final class CommandRegistry {
     }
 
     /**
-     * Powiadamia klientów graczy o zmianie listy komend, by działało tab-completion.
-     * Wywoływać po serii (un)rejestracji.
+     * Notifies players' clients about the command list change so tab-completion works.
+     * Call after a batch of (un)registrations.
      */
     public void syncCommandsToPlayers() {
         for (Player player : Bukkit.getOnlinePlayers()) {
             try {
                 player.updateCommands();
             } catch (Throwable ignored) {
-                // updateCommands() może nie istnieć na bardzo starych wersjach – ignorujemy.
+                // updateCommands() may not exist on very old versions - ignore.
             }
         }
     }
