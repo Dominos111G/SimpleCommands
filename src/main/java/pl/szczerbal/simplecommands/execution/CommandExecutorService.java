@@ -57,7 +57,7 @@ public final class CommandExecutorService {
         this.messages = messages;
     }
 
-    public void execute(CommandSender sender, CustomCommand command) {
+    public void execute(CommandSender sender, CustomCommand command, String[] playerArgs) {
         // 1. Command disabled
         if (!command.isEnabled()) {
             messages.send(sender, "command-disabled");
@@ -119,14 +119,20 @@ public final class CommandExecutorService {
                 cooldownManager.apply(command.getName(), ((Player) sender).getUniqueId(), command.getCooldownSeconds());
             }
 
-            // 9. Delay before execution (players only)
+            // 9. Resolve which commands to run (args or default)
+            List<String> rawCommands = resolveCommands(sender, command, playerArgs);
+            if (rawCommands == null) {
+                return;
+            }
+
+            // 10. Delay before execution (players only)
             if (isPlayer && command.getDelaySeconds() > 0) {
                 Player player = (Player) sender;
                 String cmdName = command.getName();
                 active.remove(cmdName);
 
                 PlaceholderContext ctx = new PlaceholderContext(sender);
-                List<String> toRun = placeholderService.applyAll(command.getCommands(), ctx);
+                List<String> toRun = placeholderService.applyAll(rawCommands, ctx);
                 String msgText = command.getMessage();
                 String soundAfter = command.getSoundAfter();
 
@@ -149,9 +155,9 @@ public final class CommandExecutorService {
                 return;
             }
 
-            // 10. Placeholder substitution
+            // 11. Placeholder substitution
             PlaceholderContext ctx = new PlaceholderContext(sender);
-            List<String> toRun = placeholderService.applyAll(command.getCommands(), ctx);
+            List<String> toRun = placeholderService.applyAll(rawCommands, ctx);
 
             // 11. Run the commands in order, as the player or the console
             dispatch(sender, command.getExecuteAs(), toRun);
@@ -168,6 +174,28 @@ public final class CommandExecutorService {
         } finally {
             active.remove(command.getName());
         }
+    }
+
+    /**
+     * Picks the command list to execute: if the command has named args and the player
+     * provided one, use that arg's commands. Otherwise fall back to the default list.
+     * Returns null if the player gave an invalid arg (message already sent).
+     */
+    private List<String> resolveCommands(CommandSender sender, CustomCommand command, String[] playerArgs) {
+        if (!command.hasArgs() || playerArgs == null || playerArgs.length == 0) {
+            return command.getCommands();
+        }
+
+        String argName = playerArgs[0].toLowerCase();
+        List<String> argCommands = command.getArgs().get(argName);
+
+        if (argCommands != null) {
+            return argCommands;
+        }
+
+        String available = String.join(", ", command.getArgs().keySet());
+        messages.send(sender, "unknown-arg", "arg", playerArgs[0], "args", available);
+        return null;
     }
 
     private void dispatch(CommandSender sender, ExecuteAs executeAs, List<String> commands) {

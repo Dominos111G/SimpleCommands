@@ -8,6 +8,7 @@ import pl.szczerbal.simplecommands.util.TextUtil;
 import pl.szczerbal.simplecommands.util.TimeUtil;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -84,6 +85,16 @@ public final class InfoSubCommand implements SubCommand {
             line(sender, "&8 " + (i + 1) + ". &f" + cmds.get(i));
         }
         line(sender, "&7Message: &f" + c.getMessage());
+        if (c.hasArgs()) {
+            line(sender, "&7Args:");
+            for (Map.Entry<String, List<String>> entry : c.getArgs().entrySet()) {
+                line(sender, "&8 &b" + entry.getKey() + "&8:");
+                List<String> argCmds = entry.getValue();
+                for (int i = 0; i < argCmds.size(); i++) {
+                    line(sender, "&8   " + (i + 1) + ". &f" + argCmds.get(i));
+                }
+            }
+        }
     }
 
     private String orNone(String s) {

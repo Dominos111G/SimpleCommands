@@ -10,7 +10,9 @@ import pl.szczerbal.simplecommands.util.TimeUtil;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -27,7 +29,8 @@ public final class EditSubCommand implements SubCommand {
             "enabled", "description", "permission", "permission-mode", "cooldown",
             "execute-as", "message", "aliases", "addcommand", "removecommand",
             "setcommand", "available-from", "available-until",
-            "sound-before", "sound-after", "delay", "delay-message", "delay-freeze"
+            "sound-before", "sound-after", "delay", "delay-message", "delay-freeze",
+            "addarg", "removearg"
     );
 
     private final CommandManager manager;
@@ -136,6 +139,28 @@ public final class EditSubCommand implements SubCommand {
             case "delay" -> builder.delaySeconds((int) parseLong(value));
             case "delay-message" -> builder.delayMessage(value);
             case "delay-freeze" -> builder.delayFreeze(Boolean.parseBoolean(value));
+            case "addarg" -> {
+                // addarg <argname> <cmd1>
+                String[] parts = value.split(" ", 2);
+                if (parts.length < 2) {
+                    throw new IllegalArgumentException("usage: addarg <name> <command>");
+                }
+                String argName = parts[0].toLowerCase();
+                Map<String, List<String>> args = new LinkedHashMap<>(current.getArgs());
+                List<String> cmds = new ArrayList<>(args.getOrDefault(argName, List.of()));
+                cmds.add(parts[1]);
+                args.put(argName, cmds);
+                builder.args(args);
+            }
+            case "removearg" -> {
+                String argName = value.trim().toLowerCase();
+                Map<String, List<String>> args = new LinkedHashMap<>(current.getArgs());
+                if (!args.containsKey(argName)) {
+                    throw new IllegalArgumentException("arg '" + argName + "' does not exist");
+                }
+                args.remove(argName);
+                builder.args(args);
+            }
             default -> throw new UnknownFieldException();
         }
     }

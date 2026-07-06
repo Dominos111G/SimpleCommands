@@ -95,5 +95,9 @@ messages:
   # Delay was cancelled (player moved while delay-freeze was on, or disconnected).
   delay-cancelled: "&cCommand cancelled."
 
+  # Player typed an invalid argument for a command with named args.
+  # %arg% = what they typed, %args% = valid arg names.
+  unknown-arg: "&cUnknown argument: &e%arg%&c. Available: &7%args%"
+
   # Unknown /sc subcommand was typed.
   unknown-subcommand: "&cUnknown subcommand. Use &e/sc help&c."

@@ -6,6 +6,7 @@ import org.jetbrains.annotations.NotNull;
 import pl.szczerbal.simplecommands.execution.CommandExecutorService;
 import pl.szczerbal.simplecommands.model.CustomCommand;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -56,13 +57,22 @@ public final class DynamicCommand extends Command {
 
     @Override
     public boolean execute(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {
-        executorService.execute(sender, definition);
+        executorService.execute(sender, definition, args);
         return true;
     }
 
     @Override
     public @NotNull List<String> tabComplete(@NotNull CommandSender sender, @NotNull String alias, @NotNull String[] args) {
-        // User commands have no defined arguments - no suggestions.
+        if (args.length == 1 && definition.hasArgs()) {
+            String prefix = args[0].toLowerCase();
+            List<String> suggestions = new ArrayList<>();
+            for (String key : definition.getArgs().keySet()) {
+                if (key.toLowerCase().startsWith(prefix)) {
+                    suggestions.add(key);
+                }
+            }
+            return suggestions;
+        }
         return Collections.emptyList();
     }
 }

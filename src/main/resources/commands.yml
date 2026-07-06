@@ -68,6 +68,13 @@
 # delay-freeze:     true/false. When true the player cannot move (walk/jump)
 #                  during the delay. Head rotation is still allowed.
 #
+# args:             Named arguments. Each key is an argument name, its value is
+#                  a list of commands to run instead of the default "commands".
+#                  Example: /warp spawn  runs the "spawn" arg commands.
+#                           /warp        runs the default "commands" list.
+#                  Tab-completion suggests available arg names automatically.
+#                  If the player types an unknown arg, they get an error message.
+#
 # ------------------------------------------------------------
 #  PROXY ACTIONS (Velocity / BungeeCord)
 # ------------------------------------------------------------
@@ -147,6 +154,30 @@ commands:
     execute-as: PLAYER
     commands: []
     message: "&bOur Discord: &fhttps://discord.gg/yourserver"
+
+  # Example of a command with named arguments.
+  # /warp spawn    -> teleports to spawn
+  # /warp shop     -> teleports to the shop
+  # /warp          -> shows the "commands" list (fallback when no arg is given)
+  # Tab-completion suggests the available argument names automatically.
+  warp:
+    enabled: true
+    description: "Teleport to a named warp point."
+    permission-mode: PERMISSION
+    permission: simplecommands.cmd.warp
+    aliases: []
+    cooldown: 3
+    execute-as: CONSOLE
+    commands:
+      - "msg {player} Usage: /warp <spawn|shop|nether>"
+    message: ""
+    args:
+      spawn:
+        - "tp {player} 0 78 0"
+      shop:
+        - "tp {player} -200 78 512"
+      nether:
+        - "tp {player} 0 78 0 world_nether"
 
   # Example of a multi-command "kit": runs several commands in order.
   # Uses CONSOLE so it can give items regardless of player permissions.

@@ -3,7 +3,9 @@ package pl.szczerbal.simplecommands.model;
 import pl.szczerbal.simplecommands.permission.PermissionMode;
 
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -47,6 +49,9 @@ public final class CustomCommand {
     private final String delayMessage;
     private final boolean delayFreeze;
 
+    // --- Named arguments: arg name -> list of commands to run ---
+    private final Map<String, List<String>> args;
+
     private CustomCommand(Builder builder) {
         this.name = builder.name;
         this.enabled = builder.enabled;
@@ -65,6 +70,11 @@ public final class CustomCommand {
         this.delaySeconds = builder.delaySeconds;
         this.delayMessage = builder.delayMessage;
         this.delayFreeze = builder.delayFreeze;
+        Map<String, List<String>> argsCopy = new LinkedHashMap<>();
+        for (Map.Entry<String, List<String>> e : builder.args.entrySet()) {
+            argsCopy.put(e.getKey(), List.copyOf(e.getValue()));
+        }
+        this.args = Collections.unmodifiableMap(argsCopy);
     }
 
     public String getName() {
@@ -135,6 +145,14 @@ public final class CustomCommand {
         return delayFreeze;
     }
 
+    public Map<String, List<String>> getArgs() {
+        return args;
+    }
+
+    public boolean hasArgs() {
+        return !args.isEmpty();
+    }
+
     /**
      * @return true if the command has a defined time availability window.
      */
@@ -173,7 +191,8 @@ public final class CustomCommand {
                 .soundAfter(soundAfter)
                 .delaySeconds(delaySeconds)
                 .delayMessage(delayMessage)
-                .delayFreeze(delayFreeze);
+                .delayFreeze(delayFreeze)
+                .args(args);
     }
 
     public static Builder builder(String name) {
@@ -201,6 +220,7 @@ public final class CustomCommand {
         private int delaySeconds = 0;
         private String delayMessage = "&eWait {time}s...";
         private boolean delayFreeze = false;
+        private Map<String, List<String>> args = Collections.emptyMap();
 
         private Builder(String name) {
             this.name = Objects.requireNonNull(name, "name").toLowerCase();
@@ -283,6 +303,15 @@ public final class CustomCommand {
 
         public Builder delayFreeze(boolean delayFreeze) {
             this.delayFreeze = delayFreeze;
+            return this;
+        }
+
+        public Builder args(Map<String, List<String>> args) {
+            if (args == null || args.isEmpty()) {
+                this.args = Collections.emptyMap();
+            } else {
+                this.args = new LinkedHashMap<>(args);
+            }
             return this;
         }
 

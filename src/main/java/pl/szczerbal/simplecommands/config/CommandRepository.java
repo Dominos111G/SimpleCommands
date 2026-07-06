@@ -12,10 +12,12 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.logging.Level;
 
@@ -150,6 +152,7 @@ public final class CommandRepository {
                 .delaySeconds(s.getInt("delay", 0))
                 .delayMessage(s.getString("delay-message", "&eWait {time}s..."))
                 .delayFreeze(s.getBoolean("delay-freeze", false))
+                .args(deserializeArgs(s.getConfigurationSection("args")))
                 .build();
     }
 
@@ -181,5 +184,24 @@ public final class CommandRepository {
             yaml.set(base + "delay-message", c.getDelayMessage());
             yaml.set(base + "delay-freeze", c.isDelayFreeze());
         }
+        if (c.hasArgs()) {
+            for (Map.Entry<String, List<String>> entry : c.getArgs().entrySet()) {
+                yaml.set(base + "args." + entry.getKey(), new ArrayList<>(entry.getValue()));
+            }
+        }
+    }
+
+    private Map<String, List<String>> deserializeArgs(ConfigurationSection section) {
+        if (section == null) {
+            return Collections.emptyMap();
+        }
+        Map<String, List<String>> args = new LinkedHashMap<>();
+        for (String key : section.getKeys(false)) {
+            List<String> cmds = section.getStringList(key);
+            if (!cmds.isEmpty()) {
+                args.put(key.toLowerCase(), cmds);
+            }
+        }
+        return args;
     }
 }

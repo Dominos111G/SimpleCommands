@@ -49,6 +49,13 @@ SimpleCommands lets server admins define custom commands in a simple config file
 - **Freeze mode** — optionally block player movement (walking, jumping) during the delay
 - Head rotation still allowed, player just can't walk away
 
+### 📝 Named Arguments
+- Define `/warp spawn`, `/warp shop`, `/warp nether` with a single command entry
+- Each argument maps to its own list of commands
+- `/warp` (no argument) runs the default `commands` list (e.g. usage hint)
+- **Tab-completion** suggests available argument names automatically
+- Editable in-game: `/sc edit warp addarg mine tp {player} 100 64 200`
+
 ### 🛡️ Loop‑Safe Execution
 - A command that (directly or indirectly) calls itself is detected and aborted
 - No `StackOverflowError`, no server crash from a misconfigured command
@@ -157,6 +164,7 @@ commands:
 | `delay` | Seconds to wait before running commands (`0` = instant) |
 | `delay-message` | Action bar text during countdown (`{time}` = remaining, `{total}` = total) |
 | `delay-freeze` | `true`/`false`. Block movement during delay |
+| `args` | Named arguments map — each key is an arg name, value is a list of commands |
 
 ### Placeholders
 
@@ -264,6 +272,33 @@ commands:
 Player hears a pling, sees "Teleporting in 3s..." on the action bar, can't move, and after
 3 seconds gets teleported with the enderman sound.
 
+### Warp with Named Arguments
+
+```yaml
+commands:
+  warp:
+    enabled: true
+    permission-mode: PERMISSION
+    permission: simplecommands.cmd.warp
+    cooldown: 3
+    execute-as: CONSOLE
+    commands:
+      - "msg {player} Usage: /warp <spawn|shop|nether>"
+    message: ""
+    args:
+      spawn:
+        - "tp {player} 0 78 0"
+      shop:
+        - "tp {player} -200 78 512"
+      nether:
+        - "tp {player} 0 78 0 world_nether"
+```
+
+- `/warp spawn` → teleports to spawn
+- `/warp shop` → teleports to the shop
+- `/warp` → shows usage hint
+- Tab-completion suggests: `spawn`, `shop`, `nether`
+
 ## 🐛 Troubleshooting
 
 ### Plugin won't load
@@ -318,19 +353,25 @@ SimpleCommands is lightweight and built for clean performance:
 
 ### Future Roadmap
 - [ ] PlaceholderAPI integration
-- [ ] Per-command arguments (`/warp {arg1}`)
 - [ ] In-game GUI editor for commands
 - [ ] Periodic cooldown auto-save
 - [ ] Per-command usage statistics
 
+**1.0.3**
+- Named arguments: define `/warp spawn`, `/warp shop` etc. in a single command entry via `args` map.
+- Tab-completion for argument names.
+- In-game editing: `/sc edit <cmd> addarg <name> <command>` and `removearg <name>`.
+- Unknown argument shows available options to the player.
+
 **1.0.2**
-- Sound effects: `sound-before` and `sound-after` with safe handling of invalid names.
-- Delay system: countdown on action bar with `{time}` placeholder, optional movement freeze.
+- Sound effects: `sound-before` and `sound-after` with safe handling of invalid sound names.
+- Delay system: action bar countdown with `{time}` placeholder, optional movement freeze (`delay-freeze`).
 - Commands now forcefully override existing commands (fixes `/spawn` conflict with other plugins).
 
 **1.0.1**
-- Added proxy server switching via `[server]` / `[connect]` action tags (Velocity/BungeeCord).
-- Added infinite-loop protection: recursive commands are now detected and aborted safely.
+- Proxy server switching via `[server]` / `[connect]` action tags (Velocity/BungeeCord).
+- Infinite-loop protection: recursive commands detected and aborted safely.
+- Persistent cooldowns: saved to disk, survive player logout and server restarts.
 
 **1.0.0**
 - Initial release: custom commands, player/console execution, persistent cooldowns, permissions (EVERYONE/OP/PERMISSION), aliases, placeholders, time windows, live reload, translatable messages.
@@ -357,6 +398,6 @@ Found a bug or want a feature? [Open an issue](https://github.com/Dominos111G/Si
 
 ---
 
-**Version:** 1.0.2  
+**Version:** 1.0.3  
 **Minecraft:** 1.20+  
 **Made with ❤️ for Minecraft Players**
