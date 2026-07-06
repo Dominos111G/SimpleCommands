@@ -92,5 +92,8 @@ messages:
 
   # ---------- Routing ----------
 
+  # Delay was cancelled (player moved while delay-freeze was on, or disconnected).
+  delay-cancelled: "&cCommand cancelled."
+
   # Unknown /sc subcommand was typed.
   unknown-subcommand: "&cUnknown subcommand. Use &e/sc help&c."

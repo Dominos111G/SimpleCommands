@@ -26,7 +26,8 @@ public final class EditSubCommand implements SubCommand {
     private static final List<String> FIELDS = List.of(
             "enabled", "description", "permission", "permission-mode", "cooldown",
             "execute-as", "message", "aliases", "addcommand", "removecommand",
-            "setcommand", "available-from", "available-until"
+            "setcommand", "available-from", "available-until",
+            "sound-before", "sound-after", "delay", "delay-message", "delay-freeze"
     );
 
     private final CommandManager manager;
@@ -130,6 +131,11 @@ public final class EditSubCommand implements SubCommand {
             }
             case "available-from" -> builder.availableFrom(parseTime(value));
             case "available-until" -> builder.availableUntil(parseTime(value));
+            case "sound-before" -> builder.soundBefore(clearable(value));
+            case "sound-after" -> builder.soundAfter(clearable(value));
+            case "delay" -> builder.delaySeconds((int) parseLong(value));
+            case "delay-message" -> builder.delayMessage(value);
+            case "delay-freeze" -> builder.delayFreeze(Boolean.parseBoolean(value));
             default -> throw new UnknownFieldException();
         }
     }
@@ -154,6 +160,10 @@ public final class EditSubCommand implements SubCommand {
         }
     }
 
+    private String clearable(String value) {
+        return (value.equalsIgnoreCase("none") || value.equals("-")) ? "" : value;
+    }
+
     private List<String> parseAliases(String value) {
         if (value.isBlank() || value.equalsIgnoreCase("none")) {
             return List.of();
@@ -171,9 +181,12 @@ public final class EditSubCommand implements SubCommand {
         }
         if (args.length == 3) {
             return switch (args[1].toLowerCase()) {
-                case "enabled" -> List.of("true", "false");
+                case "enabled", "delay-freeze" -> List.of("true", "false");
                 case "execute-as" -> List.of("PLAYER", "CONSOLE");
                 case "permission-mode" -> List.of("EVERYONE", "OP", "PERMISSION");
+                case "sound-before", "sound-after" -> List.of(
+                        "ENTITY_ENDERMAN_TELEPORT", "ENTITY_PLAYER_LEVELUP",
+                        "BLOCK_NOTE_BLOCK_PLING", "UI_BUTTON_CLICK", "none");
                 default -> List.of();
             };
         }

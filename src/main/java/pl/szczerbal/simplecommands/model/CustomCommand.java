@@ -38,6 +38,15 @@ public final class CustomCommand {
     private final long availableFrom;
     private final long availableUntil;
 
+    // --- Sound effects ---
+    private final String soundBefore;
+    private final String soundAfter;
+
+    // --- Delay before execution ---
+    private final int delaySeconds;
+    private final String delayMessage;
+    private final boolean delayFreeze;
+
     private CustomCommand(Builder builder) {
         this.name = builder.name;
         this.enabled = builder.enabled;
@@ -51,6 +60,11 @@ public final class CustomCommand {
         this.message = builder.message;
         this.availableFrom = builder.availableFrom;
         this.availableUntil = builder.availableUntil;
+        this.soundBefore = builder.soundBefore;
+        this.soundAfter = builder.soundAfter;
+        this.delaySeconds = builder.delaySeconds;
+        this.delayMessage = builder.delayMessage;
+        this.delayFreeze = builder.delayFreeze;
     }
 
     public String getName() {
@@ -101,6 +115,26 @@ public final class CustomCommand {
         return availableUntil;
     }
 
+    public String getSoundBefore() {
+        return soundBefore;
+    }
+
+    public String getSoundAfter() {
+        return soundAfter;
+    }
+
+    public int getDelaySeconds() {
+        return delaySeconds;
+    }
+
+    public String getDelayMessage() {
+        return delayMessage;
+    }
+
+    public boolean isDelayFreeze() {
+        return delayFreeze;
+    }
+
     /**
      * @return true if the command has a defined time availability window.
      */
@@ -134,7 +168,12 @@ public final class CustomCommand {
                 .commands(commands)
                 .message(message)
                 .availableFrom(availableFrom)
-                .availableUntil(availableUntil);
+                .availableUntil(availableUntil)
+                .soundBefore(soundBefore)
+                .soundAfter(soundAfter)
+                .delaySeconds(delaySeconds)
+                .delayMessage(delayMessage)
+                .delayFreeze(delayFreeze);
     }
 
     public static Builder builder(String name) {
@@ -157,6 +196,11 @@ public final class CustomCommand {
         private String message = "";
         private long availableFrom = 0;
         private long availableUntil = 0;
+        private String soundBefore = "";
+        private String soundAfter = "";
+        private int delaySeconds = 0;
+        private String delayMessage = "&eWait {time}s...";
+        private boolean delayFreeze = false;
 
         private Builder(String name) {
             this.name = Objects.requireNonNull(name, "name").toLowerCase();
@@ -214,6 +258,31 @@ public final class CustomCommand {
 
         public Builder availableUntil(long availableUntil) {
             this.availableUntil = Math.max(0, availableUntil);
+            return this;
+        }
+
+        public Builder soundBefore(String soundBefore) {
+            this.soundBefore = soundBefore == null ? "" : soundBefore;
+            return this;
+        }
+
+        public Builder soundAfter(String soundAfter) {
+            this.soundAfter = soundAfter == null ? "" : soundAfter;
+            return this;
+        }
+
+        public Builder delaySeconds(int delaySeconds) {
+            this.delaySeconds = Math.max(0, delaySeconds);
+            return this;
+        }
+
+        public Builder delayMessage(String delayMessage) {
+            this.delayMessage = delayMessage == null ? "" : delayMessage;
+            return this;
+        }
+
+        public Builder delayFreeze(boolean delayFreeze) {
+            this.delayFreeze = delayFreeze;
             return this;
         }
 

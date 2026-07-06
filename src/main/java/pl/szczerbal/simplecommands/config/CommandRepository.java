@@ -145,6 +145,11 @@ public final class CommandRepository {
                 .message(s.getString("message", ""))
                 .availableFrom(TimeUtil.parse(s.getString("available-from", "")))
                 .availableUntil(TimeUtil.parse(s.getString("available-until", "")))
+                .soundBefore(s.getString("sound-before", ""))
+                .soundAfter(s.getString("sound-after", ""))
+                .delaySeconds(s.getInt("delay", 0))
+                .delayMessage(s.getString("delay-message", "&eWait {time}s..."))
+                .delayFreeze(s.getBoolean("delay-freeze", false))
                 .build();
     }
 
@@ -164,6 +169,17 @@ public final class CommandRepository {
         }
         if (c.getAvailableUntil() > 0) {
             yaml.set(base + "available-until", TimeUtil.format(c.getAvailableUntil()));
+        }
+        if (!c.getSoundBefore().isBlank()) {
+            yaml.set(base + "sound-before", c.getSoundBefore());
+        }
+        if (!c.getSoundAfter().isBlank()) {
+            yaml.set(base + "sound-after", c.getSoundAfter());
+        }
+        if (c.getDelaySeconds() > 0) {
+            yaml.set(base + "delay", c.getDelaySeconds());
+            yaml.set(base + "delay-message", c.getDelayMessage());
+            yaml.set(base + "delay-freeze", c.isDelayFreeze());
         }
     }
 }

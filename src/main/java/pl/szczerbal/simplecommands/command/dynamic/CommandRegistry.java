@@ -44,12 +44,23 @@ public final class CommandRegistry {
     /**
      * Registers a single command. If a command with this name was already registered by
      * us, it is removed first (idempotent).
+     *
+     * <p>We forcefully override any existing command with the same name (e.g. vanilla /spawn,
+     * Essentials /spawn) by putting directly into the known commands map. Without this,
+     * Bukkit would only register ours under the fallback prefix (simplecommands:spawn).
      */
     public void register(CustomCommand definition) {
         unregister(definition.getName());
 
         DynamicCommand command = new DynamicCommand(definition, executorService);
         commandMap.register(FALLBACK_PREFIX, command);
+
+        Map<String, Command> known = commandMap.getKnownCommands();
+        known.put(definition.getName().toLowerCase(), command);
+        for (String alias : command.getAliases()) {
+            known.put(alias.toLowerCase(), command);
+        }
+
         registered.put(definition.getName(), command);
     }
 

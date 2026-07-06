@@ -67,6 +67,17 @@ public final class InfoSubCommand implements SubCommand {
             line(sender, "&7Available from: &f" + orNone(TimeUtil.format(c.getAvailableFrom())));
             line(sender, "&7Available until: &f" + orNone(TimeUtil.format(c.getAvailableUntil())));
         }
+        if (!c.getSoundBefore().isBlank()) {
+            line(sender, "&7Sound before: &f" + c.getSoundBefore());
+        }
+        if (!c.getSoundAfter().isBlank()) {
+            line(sender, "&7Sound after: &f" + c.getSoundAfter());
+        }
+        if (c.getDelaySeconds() > 0) {
+            line(sender, "&7Delay: &f" + c.getDelaySeconds() + "s");
+            line(sender, "&7Delay message: &f" + c.getDelayMessage());
+            line(sender, "&7Delay freeze: " + (c.isDelayFreeze() ? "&ayes" : "&cno"));
+        }
         line(sender, "&7Commands:");
         List<String> cmds = c.getCommands();
         for (int i = 0; i < cmds.size(); i++) {

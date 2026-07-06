@@ -27,7 +27,10 @@ val supportedVersions = mapOf(
     "1.21.5" to "1.21.5-R0.1-SNAPSHOT",
     "1.21.6" to "1.21.6-R0.1-SNAPSHOT",
     "1.21.7" to "1.21.7-R0.1-SNAPSHOT",
-    "1.21.8" to "1.21.8-R0.1-SNAPSHOT"
+    "1.21.8" to "1.21.8-R0.1-SNAPSHOT",
+    "1.21.9" to "1.21.9-R0.1-SNAPSHOT",
+    "1.21.10" to "1.21.10-R0.1-SNAPSHOT",
+    "1.21.11" to "1.21.11-R0.1-SNAPSHOT"
 )
 
 val selectedApi = supportedVersions[targetVersion]

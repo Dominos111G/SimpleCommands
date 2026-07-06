@@ -38,6 +38,17 @@ SimpleCommands lets server admins define custom commands in a simple config file
 - Move players between servers with the `[server] <name>` action tag
 - Works where plain proxy commands (`/server`) can't — sent via plugin messaging
 
+### 🔊 Sound Effects
+- Play sounds **before** and **after** command execution
+- Uses Bukkit sound names (`ENTITY_ENDERMAN_TELEPORT`) or namespaced keys (`minecraft:entity.player.levelup`)
+- Invalid sound names are safely skipped — no crash, just a warning in the console
+
+### ⏳ Delay with Action Bar Countdown
+- Optional delay before command execution (e.g. 3 seconds before teleport)
+- **Action bar countdown** — shows remaining time (customizable text with `{time}` and `{total}`)
+- **Freeze mode** — optionally block player movement (walking, jumping) during the delay
+- Head rotation still allowed, player just can't walk away
+
 ### 🛡️ Loop‑Safe Execution
 - A command that (directly or indirectly) calls itself is detected and aborted
 - No `StackOverflowError`, no server crash from a misconfigured command
@@ -141,6 +152,11 @@ commands:
 | `commands` | List of commands run in order (no leading `/`) |
 | `message` | Optional message after execution |
 | `available-from` / `available-until` | Optional `yyyy-MM-dd HH:mm` time window |
+| `sound-before` | Sound played before execution (Bukkit name or namespaced key) |
+| `sound-after` | Sound played after execution completes |
+| `delay` | Seconds to wait before running commands (`0` = instant) |
+| `delay-message` | Action bar text during countdown (`{time}` = remaining, `{total}` = total) |
+| `delay-freeze` | `true`/`false`. Block movement during delay |
 
 ### Placeholders
 
@@ -227,6 +243,27 @@ commands:
     message: "&aHappy holidays!"
 ```
 
+### Teleport with Delay, Freeze & Sounds
+
+```yaml
+commands:
+  spawn:
+    enabled: true
+    permission-mode: EVERYONE
+    execute-as: CONSOLE
+    sound-before: BLOCK_NOTE_BLOCK_PLING
+    sound-after: ENTITY_ENDERMAN_TELEPORT
+    delay: 3
+    delay-message: "&eTeleporting in {time}s..."
+    delay-freeze: true
+    commands:
+      - "tp {player} 0 78 0"
+    message: "&aTeleported to spawn."
+```
+
+Player hears a pling, sees "Teleporting in 3s..." on the action bar, can't move, and after
+3 seconds gets teleported with the enderman sound.
+
 ## 🐛 Troubleshooting
 
 ### Plugin won't load
@@ -286,6 +323,11 @@ SimpleCommands is lightweight and built for clean performance:
 - [ ] Periodic cooldown auto-save
 - [ ] Per-command usage statistics
 
+**1.0.2**
+- Sound effects: `sound-before` and `sound-after` with safe handling of invalid names.
+- Delay system: countdown on action bar with `{time}` placeholder, optional movement freeze.
+- Commands now forcefully override existing commands (fixes `/spawn` conflict with other plugins).
+
 **1.0.1**
 - Added proxy server switching via `[server]` / `[connect]` action tags (Velocity/BungeeCord).
 - Added infinite-loop protection: recursive commands are now detected and aborted safely.
@@ -315,6 +357,6 @@ Found a bug or want a feature? [Open an issue](https://github.com/Dominos111G/Si
 
 ---
 
-**Version:** 1.0.1  
+**Version:** 1.0.2  
 **Minecraft:** 1.20+  
 **Made with ❤️ for Minecraft Players**

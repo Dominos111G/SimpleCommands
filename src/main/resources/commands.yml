@@ -49,6 +49,25 @@
 #                  Format: yyyy-MM-dd HH:mm (server local time).
 #                  Great for events, sales, limited-time rewards.
 #
+# sound-before:     Sound played BEFORE execution (or before delay starts).
+# sound-after:      Sound played AFTER execution finishes.
+#                  Use Bukkit sound names: ENTITY_ENDERMAN_TELEPORT,
+#                  BLOCK_NOTE_BLOCK_PLING, UI_BUTTON_CLICK, etc.
+#                  Or namespaced: minecraft:entity.player.levelup
+#                  Invalid names are safely skipped (no crash, just a warning).
+#                  Set to "" or "none" to disable.
+#
+# delay:            Seconds to wait before running the commands (0 = instant).
+#                  During the wait a countdown appears on the action bar.
+#
+# delay-message:    Action bar text during countdown. Placeholders:
+#                    {time}  - remaining seconds
+#                    {total} - total delay
+#                  Example: "&eTeleporting in {time}s..."
+#
+# delay-freeze:     true/false. When true the player cannot move (walk/jump)
+#                  during the delay. Head rotation is still allowed.
+#
 # ------------------------------------------------------------
 #  PROXY ACTIONS (Velocity / BungeeCord)
 # ------------------------------------------------------------
@@ -79,8 +98,9 @@
 
 commands:
 
-  # Teleports the player to a fixed spawn point.
+  # Teleports the player to a fixed spawn point after a 3-second delay.
   # Runs as CONSOLE so it works even if players cannot use /tp themselves.
+  # Demonstrates sound effects, delay with freeze and action bar countdown.
   spawn:
     enabled: true
     description: "Teleport to spawn."
@@ -90,6 +110,11 @@ commands:
       - spawnpoint
     cooldown: 5
     execute-as: CONSOLE
+    sound-before: BLOCK_NOTE_BLOCK_PLING
+    sound-after: ENTITY_ENDERMAN_TELEPORT
+    delay: 3
+    delay-message: "&eTeleporting in {time}s..."
+    delay-freeze: true
     commands:
       - "tp {player} 0 78 0"
     message: "&aTeleported to spawn."

@@ -14,6 +14,8 @@ import pl.szczerbal.simplecommands.placeholder.PlaceholderService;
 import pl.szczerbal.simplecommands.permission.PermissionService;
 import pl.szczerbal.simplecommands.util.TextUtil;
 
+import pl.szczerbal.simplecommands.util.SoundUtil;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -107,19 +109,59 @@ public final class CommandExecutorService {
             return;
         }
         try {
-            // 7. Placeholder substitution
-            PlaceholderContext ctx = new PlaceholderContext(sender);
-            List<String> toRun = placeholderService.applyAll(command.getCommands(), ctx);
+            // 7. Sound before execution
+            if (isPlayer && !command.getSoundBefore().isBlank()) {
+                SoundUtil.play((Player) sender, command.getSoundBefore(), plugin.getLogger());
+            }
 
-            // 8. Run the commands in order, as the player or the console
-            dispatch(sender, command.getExecuteAs(), toRun);
-
-            // 9. Apply the cooldown after a successful execution
+            // 8. Apply the cooldown immediately (before delay) so spamming is blocked
             if (isPlayer && command.getCooldownSeconds() > 0 && !sender.hasPermission(COOLDOWN_BYPASS)) {
                 cooldownManager.apply(command.getName(), ((Player) sender).getUniqueId(), command.getCooldownSeconds());
             }
 
-            // 10. Message after execution
+            // 9. Delay before execution (players only)
+            if (isPlayer && command.getDelaySeconds() > 0) {
+                Player player = (Player) sender;
+                String cmdName = command.getName();
+                active.remove(cmdName);
+
+                PlaceholderContext ctx = new PlaceholderContext(sender);
+                List<String> toRun = placeholderService.applyAll(command.getCommands(), ctx);
+                String msgText = command.getMessage();
+                String soundAfter = command.getSoundAfter();
+
+                new DelayTask(plugin, player, command.getDelaySeconds(),
+                        command.getDelayMessage(), command.isDelayFreeze(),
+                        () -> {
+                            dispatch(player, command.getExecuteAs(), toRun);
+                            if (!soundAfter.isBlank()) {
+                                SoundUtil.play(player, soundAfter, plugin.getLogger());
+                            }
+                            if (msgText != null && !msgText.isBlank()) {
+                                player.sendMessage(TextUtil.color(
+                                        placeholderService.apply(msgText, new PlaceholderContext(player))));
+                            }
+                        },
+                        () -> {
+                            messages.send(player, "delay-cancelled");
+                        }
+                ).start();
+                return;
+            }
+
+            // 10. Placeholder substitution
+            PlaceholderContext ctx = new PlaceholderContext(sender);
+            List<String> toRun = placeholderService.applyAll(command.getCommands(), ctx);
+
+            // 11. Run the commands in order, as the player or the console
+            dispatch(sender, command.getExecuteAs(), toRun);
+
+            // 12. Sound after execution
+            if (isPlayer && !command.getSoundAfter().isBlank()) {
+                SoundUtil.play((Player) sender, command.getSoundAfter(), plugin.getLogger());
+            }
+
+            // 13. Message after execution
             if (command.getMessage() != null && !command.getMessage().isBlank()) {
                 sender.sendMessage(TextUtil.color(placeholderService.apply(command.getMessage(), ctx)));
             }
