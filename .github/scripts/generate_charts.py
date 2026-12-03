@@ -1,26 +1,52 @@
 import json
 import os
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
-import matplotlib.pyplot as plt
+
 import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
 
 PLUGIN_ID = 35869
 OUT_DIR = ".github/assets"
 os.makedirs(OUT_DIR, exist_ok=True)
 
+
 def fetch_data(chart_id):
-    base = "https://bstats.org"
-    url = f"{base}/{PLUGIN_ID}/charts/{chart_id}/data/?maxElements=144"
-    req = urllib.request.Request(url, headers={"User-Agent": "bStats-Chart-Generator"})
-    with urllib.request.urlopen(req) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    url = (
+        f"https://bstats.org/api/v1/plugins/{PLUGIN_ID}"
+        f"/charts/{chart_id}/data/?maxElements=144"
+    )
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "bStats-Chart-Generator",
+            "Accept": "application/json",
+        },
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(
+            f"bStats returned HTTP {exc.code} for chart '{chart_id}' "
+            f"at {url}"
+        ) from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(
+            f"Could not reach bStats while fetching chart '{chart_id}': {exc.reason}"
+        ) from exc
+
 
 def create_chart(data, title, color, filename):
     if not data:
         return
 
-    dates = [datetime.fromtimestamp(point[0] / 1000, tz=timezone.utc) for point in data]
+    dates = [
+        datetime.fromtimestamp(point[0] / 1000, tz=timezone.utc)
+        for point in data
+    ]
     values = [point[1] for point in data]
     current_val = values[-1]
 
@@ -32,7 +58,14 @@ def create_chart(data, title, color, filename):
     ax.plot(dates, values, color=color, linewidth=2.2)
     ax.fill_between(dates, values, color=color, alpha=0.18)
 
-    ax.set_title(f"{title}: {current_val}", fontsize=13, fontweight="bold", color="#f0f6fc", pad=12, loc="left")
+    ax.set_title(
+        f"{title}: {current_val}",
+        fontsize=13,
+        fontweight="bold",
+        color="#f0f6fc",
+        pad=12,
+        loc="left",
+    )
     ax.grid(True, linestyle="--", alpha=0.15, color="#8b949e")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -45,12 +78,27 @@ def create_chart(data, title, color, filename):
     ax.set_ylim(bottom=0)
 
     plt.tight_layout()
-    plt.savefig(os.path.join(OUT_DIR, filename), format="svg", transparent=False)
+    plt.savefig(
+        os.path.join(OUT_DIR, filename),
+        format="svg",
+        transparent=False,
+    )
     plt.close(fig)
+
 
 if __name__ == "__main__":
     servers_data = fetch_data("servers")
     players_data = fetch_data("players")
 
-    create_chart(servers_data, "Active Servers", "#1bd96a", "servers.svg")
-    create_chart(players_data, "Total Players", "#58a6ff", "players.svg")
+    create_chart(
+        servers_data,
+        "Active Servers",
+        "#1bd96a",
+        "servers.svg",
+    )
+    create_chart(
+        players_data,
+        "Total Players",
+        "#58a6ff",
+        "players.svg",
+    )
