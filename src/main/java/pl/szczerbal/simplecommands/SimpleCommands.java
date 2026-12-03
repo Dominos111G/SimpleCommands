@@ -25,6 +25,8 @@ import pl.szczerbal.simplecommands.placeholder.impl.StandardPlaceholders;
 import pl.szczerbal.simplecommands.permission.PermissionService;
 import pl.szczerbal.simplecommands.service.CommandManager;
 
+import org.bstats.bukkit.Metrics;
+
 /**
  * Entry point of the SimpleCommands plugin.
  *
@@ -41,6 +43,12 @@ public final class SimpleCommands extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        // ============================================================
+        // bStats Configuration
+        int pluginId = 35869;
+        Metrics metrics = new Metrics(this, pluginId);
+        // ============================================================
+
         // 1. Configuration and messages (messages live in a separate lang.yml)
         saveDefaultConfig();
         this.messages = new Messages();

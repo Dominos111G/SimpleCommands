@@ -4,6 +4,17 @@
 
 SimpleCommands lets server admins define custom commands in a simple config file (or live in‑game). Each custom command runs one or more real commands — as the **player** or as the **console** — with cooldowns, permissions, aliases, placeholders, and optional time windows. Players type `/spawn`, not `/sc spawn`: commands are registered directly into the server and behave like native ones.
 
+## 📊 Statistics
+
+<p align="center">
+  <a href="https://bstats.org/plugin/bukkit/SimpleCommands/35869">
+    <img src="https://raw.githubusercontent.com/Dominos111G/SimpleCommands/main/.github/assets/servers.svg" alt="Active Servers" width="49%" />
+  </a>
+  <a href="https://bstats.org/plugin/bukkit/SimpleCommands/35869">
+    <img src="https://raw.githubusercontent.com/Dominos111G/SimpleCommands/main/.github/assets/players.svg" alt="Total Players" width="49%" />
+  </a>
+</p>
+
 ## ✨ Key Features
 
 ### 🛠️ Custom Commands Without Code

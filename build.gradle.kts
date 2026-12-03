@@ -1,4 +1,5 @@
 plugins {
+    id("com.gradleup.shadow") version "9.3.1" // bStats
     id("java-library")
     id("xyz.jpenilla.run-paper") version "3.0.2"
 }
@@ -9,9 +10,6 @@ group = "pl.szczerbal.simplecommands"
 // ============================================================
 // Version Configuration
 // ============================================================
-// SimpleCommands builds against one Paper API version but the code is written
-// against the stable, version-independent parts of the API (CommandMap, Bukkit
-// dispatch, Bukkit configuration) so a single JAR runs on the whole range below.
 val targetVersion = project.properties["mcVersion"]?.toString() ?: "1.21"
 
 val supportedVersions = mapOf(
@@ -45,6 +43,8 @@ repositories {
 }
 
 dependencies {
+    implementation("org.bstats:bstats-bukkit:3.2.1") // bStats
+
     compileOnly("io.papermc.paper:paper-api:$selectedApi")
     // Soft dependency – only the API, never shaded into the JAR.
     compileOnly("net.luckperms:api:5.4")
@@ -55,8 +55,33 @@ java {
 }
 
 tasks {
-    jar {
+    // ============================================================
+    // bStats Configuration (START)
+    // ============================================================
+    shadowJar {
         archiveFileName.set("SimpleCommands-${project.version}.jar")
+        configurations = project.configurations.runtimeClasspath.map { setOf(it) }
+
+        dependencies {
+            // Only merge bStats into the final jar, no other dependencies
+            exclude { it.moduleGroup != "org.bstats" }
+        }
+
+        // Relocate bStats into the plugin's package to avoid conflicts with other
+        // plugins using bStats
+        relocate("org.bstats", project.group.toString())
+    }
+
+    build {
+        dependsOn(shadowJar)
+    }
+    // ============================================================
+    // bStats Configuration (END)
+    // ============================================================
+
+    jar {
+        // Zmieniono nazwę zwykłego pliku JAR, aby nie nadpisywał gotowego pliku z bStats
+        archiveFileName.set("SimpleCommands-${project.version}-unshaded.jar")
     }
 
     processResources {
