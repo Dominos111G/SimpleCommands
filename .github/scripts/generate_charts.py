@@ -105,5 +105,5 @@ if __name__ == "__main__":
         "#58a6ff",
         "players.svg",
         min_step=1,
-        smooth_window=1,
+        smooth_window=10,
     )
