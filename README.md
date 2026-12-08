@@ -8,10 +8,10 @@ SimpleCommands lets server admins define custom commands in a simple config file
 
 <p align="center">
   <a href="https://bstats.org/plugin/bukkit/SimpleCommands/35869">
-    <img src="https://raw.githubusercontent.com/Dominos111G/SimpleCommands/main/.github/assets/servers.svg" alt="Active Servers" width="49%" />
+    <img src="https://raw.githubusercontent.com/Dominos111G/SimpleCommands/master/.github/assets/servers.svg" alt="Active Servers" width="49%" />
   </a>
   <a href="https://bstats.org/plugin/bukkit/SimpleCommands/35869">
-    <img src="https://raw.githubusercontent.com/Dominos111G/SimpleCommands/main/.github/assets/players.svg" alt="Total Players" width="49%" />
+    <img src="https://raw.githubusercontent.com/Dominos111G/SimpleCommands/master/.github/assets/players.svg" alt="Total Players" width="49%" />
   </a>
 </p>
 
