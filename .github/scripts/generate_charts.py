@@ -4,18 +4,19 @@ import urllib.request
 from datetime import datetime, timezone
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
+import matplotlib.ticker as mticker
 
 PLUGIN_ID = 35869
 OUT_DIR = ".github/assets"
 os.makedirs(OUT_DIR, exist_ok=True)
 
 def fetch_data(chart_id):
-    url = f"https://bstats.org{PLUGIN_ID}/charts/{chart_id}/data/?maxElements=144"
+    url = f"https://bstats.org/{PLUGIN_ID}/charts/{chart_id}/data/?maxElements=144"
     req = urllib.request.Request(url, headers={"User-Agent": "bStats-Chart-Generator"})
     with urllib.request.urlopen(req) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
-def create_chart(data, title, color, filename):
+def create_chart(data, title, color, filename, min_step=1):
     if not data:
         return
 
@@ -40,8 +41,12 @@ def create_chart(data, title, color, filename):
     ax.tick_params(colors="#8b949e", labelsize=8)
 
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%d.%m"))
-    ax.yaxis.get_major_locator().set_params(integer=True)
-    ax.set_ylim(bottom=0)
+
+    step = max(1, min_step)
+    ax.yaxis.set_major_locator(mticker.MultipleLocator(step))
+    ax.yaxis.set_major_formatter(mticker.FormatStrFormatter("%d"))
+    max_val = max(values) if values else 0
+    ax.set_ylim(bottom=0, top=max(step, max_val))
 
     plt.tight_layout()
     plt.savefig(os.path.join(OUT_DIR, filename), format="svg", transparent=False)
@@ -51,5 +56,5 @@ if __name__ == "__main__":
     servers_data = fetch_data("servers")
     players_data = fetch_data("players")
 
-    create_chart(servers_data, "Active Servers", "#1bd96a", "servers.svg")
-    create_chart(players_data, "Total Players", "#58a6ff", "players.svg")
+    create_chart(servers_data, "Active Servers", "#1bd96a", "servers.svg", min_step=1)
+    create_chart(players_data, "Total Players", "#58a6ff", "players.svg", min_step=1)
